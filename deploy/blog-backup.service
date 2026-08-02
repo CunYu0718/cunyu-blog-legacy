@@ -1,0 +1,9 @@
+[Unit]
+Description=Encrypted personal blog backup
+OnFailure=blog-failure-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/data/blog/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle

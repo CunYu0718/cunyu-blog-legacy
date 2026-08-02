@@ -1,0 +1,7 @@
+[Unit]
+Description=Notify about failed blog unit %i
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/blog/blog.env
+ExecStart=/data/blog/deploy/failure-alert.sh %i

@@ -1,0 +1,8 @@
+[Unit]
+Description=Personal blog end-to-end health check
+After=network-online.target blog-backend.service nginx.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/blog/blog.env
+ExecStart=/data/blog/deploy/healthcheck.sh

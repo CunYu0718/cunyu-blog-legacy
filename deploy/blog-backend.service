@@ -1,0 +1,28 @@
+[Unit]
+Description=Personal Blog Spring Boot Backend
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=blog
+Group=blog
+UMask=0027
+WorkingDirectory=/data/blog/backend
+EnvironmentFile=/etc/blog/blog.env
+Environment=TZ=Asia/Shanghai
+Environment=BLOG_SERVER_ADDRESS=127.0.0.1
+Environment=BLOG_SECURE_COOKIES=true
+Environment=BLOG_SITE_URL=https://cunyu.xyz
+Environment=BLOG_FRONTEND_INDEX=/data/blog/current/frontend/index.html
+ExecStart=/usr/bin/java -jar /data/blog/current/backend/blog.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/data/blog/backend/uploads
+
+[Install]
+WantedBy=multi-user.target

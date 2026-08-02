@@ -1,0 +1,73 @@
+server:
+  port: 8080
+  address: "${BLOG_SERVER_ADDRESS:127.0.0.1}"
+  forward-headers-strategy: framework
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  datasource:
+    url: "${BLOG_DB_URL:jdbc:mysql://127.0.0.1:3306/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: "${BLOG_DB_USERNAME:blog_user}"
+    password: "${BLOG_DB_PASSWORD:blog_password}"
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+    validate-on-migrate: true
+  mail:
+    host: "${BLOG_SMTP_HOST:localhost}"
+    port: "${BLOG_SMTP_PORT:25}"
+    username: "${BLOG_SMTP_USERNAME:}"
+    password: "${BLOG_SMTP_PASSWORD:}"
+    properties:
+      mail.smtp.auth: "${BLOG_SMTP_AUTH:false}"
+      mail.smtp.starttls.enable: "${BLOG_SMTP_STARTTLS:false}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: "${BLOG_NOTIFICATIONS_ENABLED:false}"
+
+logging:
+  level:
+    org.hibernate.SQL: info
+
+blog:
+  cors:
+    allowed-origins: "${BLOG_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}"
+  uploads:
+    root: "${BLOG_UPLOAD_ROOT:uploads}"
+    max-width: "${BLOG_IMAGE_MAX_WIDTH:6000}"
+    max-height: "${BLOG_IMAGE_MAX_HEIGHT:6000}"
+  site:
+    base-url: "${BLOG_SITE_URL:http://localhost:5173}"
+    frontend-index: "${BLOG_FRONTEND_INDEX:../frontend/dist/index.html}"
+  security:
+    secure-cookies: "${BLOG_SECURE_COOKIES:false}"
+  notifications:
+    enabled: "${BLOG_NOTIFICATIONS_ENABLED:false}"
+    from: "${BLOG_NOTIFICATION_FROM:}"
+    admin-email: "${BLOG_ADMIN_EMAIL:}"
+  account-email:
+    enabled: "${BLOG_ACCOUNT_EMAIL_ENABLED:false}"
+  newsletter:
+    enabled: "${BLOG_NEWSLETTER_ENABLED:${BLOG_ACCOUNT_EMAIL_ENABLED:false}}"
