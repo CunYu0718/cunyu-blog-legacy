@@ -14,6 +14,13 @@ export function registerAccount(payload) {
   })
 }
 
+export function requestRegistrationEmailCode(email, website = '') {
+  return request('/api/auth/registration/email-code', {
+    method: 'POST',
+    body: JSON.stringify({ email, website })
+  })
+}
+
 export function fetchMe() {
   return request('/api/auth/me', {
     auth: true

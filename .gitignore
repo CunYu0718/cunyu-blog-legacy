@@ -15,5 +15,6 @@ backups/
 releases/
 deploy/blog.env
 *.sql
+!backend/src/main/resources/db/migration/*.sql
 *.sql.gz
 *.sql.gz.enc

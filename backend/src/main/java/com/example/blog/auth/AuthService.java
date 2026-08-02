@@ -31,6 +31,7 @@ public class AuthService {
     private final TotpRecoveryCodeService recoveryCodeService;
     private final SecureTokenCodec tokenCodec;
     private final AccountRecoveryService accountRecoveryService;
+    private final RegistrationEmailCodeService registrationEmailCodeService;
 
     public AuthService(
             UserRepository userRepository,
@@ -39,7 +40,8 @@ public class AuthService {
             TotpService totpService,
             TotpRecoveryCodeService recoveryCodeService,
             SecureTokenCodec tokenCodec,
-            AccountRecoveryService accountRecoveryService
+            AccountRecoveryService accountRecoveryService,
+            RegistrationEmailCodeService registrationEmailCodeService
     ) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
@@ -48,6 +50,7 @@ public class AuthService {
         this.recoveryCodeService = recoveryCodeService;
         this.tokenCodec = tokenCodec;
         this.accountRecoveryService = accountRecoveryService;
+        this.registrationEmailCodeService = registrationEmailCodeService;
     }
 
     @Transactional
@@ -77,13 +80,17 @@ public class AuthService {
         return createSession(user, address, userAgent);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ApiException.class)
     public RegistrationResult register(RegistrationRequest request, String address, String userAgent) {
         String username = request.username().trim();
         String email = request.email().trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.existsByUsernameIgnoreCase(username)
                 || userRepository.existsByEmailIgnoreCase(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "用户名或邮箱已注册");
+        }
+        boolean emailVerificationEnabled = accountRecoveryService.isEmailVerificationEnabled();
+        if (emailVerificationEnabled) {
+            registrationEmailCodeService.verifyAndConsume(email, request.emailCode());
         }
 
         UserAccount user = new UserAccount();
@@ -93,13 +100,12 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRole(UserRole.USER);
         user.setEnabled(true);
+        if (emailVerificationEnabled) {
+            user.setEmailVerifiedAt(LocalDateTime.now());
+        }
         user.setPrivacyAcceptedAt(LocalDateTime.now());
         user.setPrivacyVersion("2026-08-01");
         userRepository.save(user);
-        accountRecoveryService.sendVerification(user.getId());
-        if (accountRecoveryService.isEmailVerificationEnabled()) {
-            return new RegistrationResult(true, null, UserResponse.from(user));
-        }
         AuthSession session = createSession(user, address, userAgent);
         return new RegistrationResult(false, session, session.user());
     }

@@ -37,6 +37,7 @@ class AuthServiceTest {
     @Mock private TotpRecoveryCodeService recoveryCodeService;
     @Mock private SecureTokenCodec tokenCodec;
     @Mock private AccountRecoveryService accountRecoveryService;
+    @Mock private RegistrationEmailCodeService registrationEmailCodeService;
 
     @InjectMocks private AuthService authService;
 
@@ -109,33 +110,47 @@ class AuthServiceTest {
     }
 
     @Test
-    void registrationRequiresEmailVerificationBeforeCreatingSessionWhenMailIsEnabled() {
+    void registrationConsumesEmailCodeAndCreatesVerifiedSessionWhenMailIsEnabled() {
         when(userRepository.existsByUsernameIgnoreCase("newreader")).thenReturn(false);
         when(userRepository.existsByEmailIgnoreCase("reader@example.com")).thenReturn(false);
         when(passwordEncoder.encode("strong-password")).thenReturn("encoded-password");
         when(accountRecoveryService.isEmailVerificationEnabled()).thenReturn(true);
+        UserAccount[] savedUser = new UserAccount[1];
         when(userRepository.save(any(UserAccount.class))).thenAnswer(invocation -> {
             UserAccount user = invocation.getArgument(0);
             ReflectionTestUtils.setField(user, "id", 12L);
             ReflectionTestUtils.setField(user, "createdAt", LocalDateTime.now());
             ReflectionTestUtils.setField(user, "updatedAt", LocalDateTime.now());
+            savedUser[0] = user;
             return user;
         });
+        when(userRepository.findByIdForSessionUpdate(12L))
+                .thenAnswer(ignored -> Optional.of(savedUser[0]));
+        when(tokenCodec.generateToken()).thenReturn("raw-token");
+        when(tokenCodec.hash("raw-token")).thenReturn("token-hash");
+        when(tokenRepository.save(any(AuthToken.class))).thenAnswer(invocation -> {
+            AuthToken token = invocation.getArgument(0);
+            ReflectionTestUtils.setField(token, "id", 200L);
+            token.onCreate();
+            return token;
+        });
+        when(tokenRepository.findActiveSessionIds(eq(12L), any(), any(Pageable.class)))
+                .thenReturn(List.of(200L));
 
         RegistrationResult result = authService.register(
                 new RegistrationRequest(
                         "newreader", "New Reader", "reader@example.com",
-                        "strong-password", "", true
+                        "123456", "strong-password", "", true
                 ),
                 "192.0.2.10",
                 "test browser"
         );
 
-        assertThat(result.verificationRequired()).isTrue();
-        assertThat(result.session()).isNull();
-        assertThat(result.user().emailVerified()).isFalse();
-        verify(accountRecoveryService).sendVerification(12L);
-        verify(tokenRepository, never()).save(any(AuthToken.class));
+        assertThat(result.verificationRequired()).isFalse();
+        assertThat(result.session()).isNotNull();
+        assertThat(result.user().emailVerified()).isTrue();
+        verify(registrationEmailCodeService).verifyAndConsume("reader@example.com", "123456");
+        verify(accountRecoveryService, never()).sendVerification(12L);
     }
 
     @Test

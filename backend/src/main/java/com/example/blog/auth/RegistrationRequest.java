@@ -12,6 +12,7 @@ public record RegistrationRequest(
         String username,
         @NotBlank @Size(max = 60) String displayName,
         @NotBlank @Email @Size(max = 120) String email,
+        @Size(max = 6) String emailCode,
         @NotBlank @Size(min = 10, max = 80) String password,
         @Size(max = 200) String website,
         @AssertTrue(message = "必须同意隐私说明") boolean acceptedTerms
