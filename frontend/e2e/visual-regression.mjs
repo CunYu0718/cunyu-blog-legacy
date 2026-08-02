@@ -26,7 +26,7 @@ const posts = [
     author: '村雨',
     category: '前端',
     tags: 'Vue,测试,设计系统',
-    coverImageUrl: '/images/hero-anime-blue.jpg',
+    coverImageUrl: '/images/hero-workspace.jpg',
     readingMinutes: 8,
     publishedAt: '2026-07-18T08:00:00+08:00'
   },
@@ -38,7 +38,7 @@ const posts = [
     author: '村雨',
     category: '运维',
     tags: 'Spring Boot,部署,稳定性',
-    coverImageUrl: '/images/hero-anime-blue.jpg',
+    coverImageUrl: '/images/hero-workspace.jpg',
     readingMinutes: 6,
     publishedAt: '2026-07-12T08:00:00+08:00'
   }

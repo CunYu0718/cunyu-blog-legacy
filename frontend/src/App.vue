@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { Archive, BookOpen, CircleUserRound, CloudRain, LayoutDashboard, LogIn, LogOut, Menu, Moon, PenLine, Sun, UserPlus, X } from 'lucide-vue-next'
+import { Archive, BookOpen, CircleUserRound, Cpu, LayoutDashboard, LogIn, LogOut, Menu, Moon, PenLine, Sun, UserPlus, X } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { logout as logoutRequest } from './api/auth'
 import { authState, canWrite, clearSession, isAuthenticated, isStaff } from './stores/auth'
@@ -46,10 +46,10 @@ async function handleLogout() {
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <header class="site-header" :class="{ 'admin-header': isAdminRoute, 'home-header': isHomeRoute }" @keydown.esc="closeMobileNav">
       <RouterLink class="brand" to="/">
-        <span class="brand-mark"><CloudRain :size="22" :stroke-width="1.8" /></span>
+        <span class="brand-mark"><Cpu :size="22" :stroke-width="1.8" /></span>
         <span class="brand-copy">
-          <strong>村雨博客</strong>
-          <small>Code · Life · Notes</small>
+          <strong>村雨 · 计算机学习手记</strong>
+          <small>Linux · Code · Network</small>
         </span>
       </RouterLink>
 
@@ -91,7 +91,7 @@ async function handleLogout() {
 
       <nav v-else class="admin-top-actions">
         <RouterLink class="nav-with-icon" to="/">
-          <BookOpen :size="17" />查看博客
+          <BookOpen :size="17" />查看学习手记
         </RouterLink>
         <RouterLink v-if="canWrite" class="header-action" to="/admin/posts/new">
           <PenLine :size="17" />新建文章
@@ -110,7 +110,7 @@ async function handleLogout() {
     <footer class="site-footer">
       <a href="/rss.xml" target="_blank" rel="alternate noopener noreferrer">RSS</a>
       <span aria-hidden="true">·</span>
-      <RouterLink to="/archives">文章归档</RouterLink>
+        <RouterLink to="/archives">学习归档</RouterLink>
       <span aria-hidden="true">·</span>
       <RouterLink to="/privacy">隐私说明</RouterLink>
       <span aria-hidden="true">·</span>

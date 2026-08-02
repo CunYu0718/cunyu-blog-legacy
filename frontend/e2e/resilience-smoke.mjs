@@ -43,24 +43,21 @@ try {
   const homeAccessibilityIssue = await auditPage(page, 'home metadata error state')
   if (homeAccessibilityIssue) failures.push(homeAccessibilityIssue)
 
-  await page.route(/\/api\/posts\/[^/]+\/comments(?:\?.*)?$/, failJson, { times: 1 })
   await page.route('**/api/posts/*/engagement', failJson, { times: 1 })
   await page.goto(`/posts/${encodeURIComponent(article.slug)}`, { waitUntil: 'networkidle' })
   await page.locator('.post-detail h1').waitFor()
-  await page.getByText('评论暂时无法加载，请稍后重试。').waitFor()
   await page.getByText('互动状态暂时无法加载，文章阅读不受影响。').waitFor()
   const articleAccessibilityIssue = await auditPage(page, 'article supplement error state')
   if (articleAccessibilityIssue) failures.push(articleAccessibilityIssue)
 
-  await page.getByRole('button', { name: '重试' }).click()
-  await page.getByText('评论暂时无法加载，请稍后重试。').waitFor({ state: 'hidden' })
+  await page.reload({ waitUntil: 'networkidle' })
   await page.getByText('互动状态暂时无法加载，文章阅读不受影响。').waitFor({ state: 'hidden' })
 
   if (failures.length) throw new Error(failures.join('\n'))
   console.log(JSON.stringify({
     homeMetadataFailure: 'article feed remained usable',
     articleSupplementFailure: 'article remained readable',
-    retry: 'comments and engagement recovered',
+    retry: 'engagement recovered',
     accessibilityViolations: 0,
     consoleErrors: 0
   }, null, 2))

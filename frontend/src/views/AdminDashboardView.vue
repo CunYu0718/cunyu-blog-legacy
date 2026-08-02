@@ -1,13 +1,11 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { Download, Eye, FilePlus2, FileText, List, MessageSquare, Tags, TrendingUp, Users } from 'lucide-vue-next'
+import { Download, Eye, FilePlus2, FileText, List, Tags, TrendingUp, Users } from 'lucide-vue-next'
 import { getAdminAnalytics, getAdminStats } from '../api/admin'
-import { listAdminComments } from '../api/comments'
 import { listAdminPosts, listCategories, listPosts, listTags } from '../api/posts'
 import { authState, canWrite, isAdmin } from '../stores/auth'
 
 const posts = ref([])
-const comments = ref([])
 const stats = ref(null)
 const categories = ref([])
 const tags = ref([])
@@ -61,10 +59,9 @@ async function loadDashboard() {
     listCategories(),
     listTags(),
     getAdminStats(),
-    getAdminAnalytics(),
-    canWrite.value ? listAdminComments({ status: 'PENDING', size: 5 }).then((result) => result.content) : Promise.resolve([])
+    getAdminAnalytics()
   ])
-  const targets = [posts, categories, tags, stats, analytics, comments]
+  const targets = [posts, categories, tags, stats, analytics]
   results.forEach((result, index) => {
     if (result.status === 'fulfilled') targets[index].value = result.value
   })
@@ -89,7 +86,6 @@ async function loadDashboard() {
       <div class="admin-actions">
         <RouterLink v-if="canWrite" class="primary-link" to="/admin/posts/new"><FilePlus2 :size="18" />写文章</RouterLink>
         <RouterLink v-if="canWrite" class="ghost-link" to="/admin/posts"><FileText :size="18" />文章</RouterLink>
-        <RouterLink v-if="canWrite" class="ghost-link" to="/admin/comments"><MessageSquare :size="18" />评论</RouterLink>
         <RouterLink v-if="isAdmin" class="ghost-link" to="/admin/users"><Users :size="18" />用户</RouterLink>
       </div>
     </section>
@@ -130,10 +126,6 @@ async function loadDashboard() {
       <article class="metric-card">
         <span>阅读</span>
         <strong>{{ stats?.totalReads ?? totalReads }}</strong>
-      </article>
-      <article class="metric-card">
-        <span>待审评论</span>
-        <strong>{{ stats?.pendingComments ?? comments.length }}</strong>
       </article>
     </section>
 
@@ -185,19 +177,6 @@ async function loadDashboard() {
       </div>
     </section>
 
-    <section v-if="canWrite" class="admin-panel">
-      <h2>待审核评论</h2>
-      <div v-if="comments.length === 0" class="empty-state">暂无待审核评论。</div>
-      <div v-else class="admin-list">
-        <article v-for="comment in comments.slice(0, 5)" :key="comment.id">
-          <div>
-            <strong>{{ comment.authorName }} 评论了《{{ comment.postTitle }}》</strong>
-            <span>{{ comment.content }}</span>
-          </div>
-          <RouterLink to="/admin/comments">审核</RouterLink>
-        </article>
-      </div>
-    </section>
     </template>
   </section>
 </template>

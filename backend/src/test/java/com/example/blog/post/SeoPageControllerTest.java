@@ -22,7 +22,7 @@ class SeoPageControllerTest {
         Files.writeString(index, """
                 <!doctype html><html><head>
                 <!--DEFAULT_META_START--><meta name="description" content="default"><!--DEFAULT_META_END-->
-                <title>村雨博客</title></head><body><div id="app"></div></body></html>
+                <title>村雨 · 计算机学习手记</title></head><body><div id="app"></div></body></html>
                 """);
         Post post = new Post();
         post.setSlug("safe-post");
@@ -57,7 +57,7 @@ class SeoPageControllerTest {
         Files.writeString(index, """
                 <!doctype html><html><head>
                 <!--DEFAULT_META_START--><meta name="description" content="default"><!--DEFAULT_META_END-->
-                <title>村雨博客</title></head><body><div id="app"></div></body></html>
+                <title>村雨 · 计算机学习手记</title></head><body><div id="app"></div></body></html>
                 """);
         PostService postService = mock(PostService.class);
         when(postService.findPublicCategoryName("技术")).thenReturn("技术");
@@ -82,7 +82,7 @@ class SeoPageControllerTest {
         Files.writeString(index, """
                 <!doctype html><html><head>
                 <!--DEFAULT_META_START--><meta name="description" content="default"><!--DEFAULT_META_END-->
-                <title>村雨博客</title></head><body><div id="app"></div></body></html>
+                <title>村雨 · 计算机学习手记</title></head><body><div id="app"></div></body></html>
                 """);
         Post post = new Post();
         post.setSlug("archive-post");

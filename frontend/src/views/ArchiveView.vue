@@ -42,7 +42,7 @@ async function loadPosts({ append = false } = {}) {
     pageMeta.value = result
     setPageSeo({
       title: title.value,
-      description: `浏览村雨博客中${label.value}“${name.value}”下的文章。`,
+      description: `浏览村雨计算机学习手记中${label.value}“${name.value}”下的文章。`,
       path: `/${isAuthor.value ? 'authors' : (isCategory.value ? 'categories' : 'tags')}/${encodeURIComponent(name.value)}`,
       noindex: result.totalElements === 0
     })

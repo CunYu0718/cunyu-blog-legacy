@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
     public static final String SESSION_COOKIE_NAME = "blog_session";
     private static final int MAX_ACTIVE_SESSIONS = 20;
-    private static final Set<UserRole> WRITER_ROLES = Set.of(UserRole.ADMIN, UserRole.EDITOR);
     private static final Set<UserRole> STAFF_ROLES = Set.of(UserRole.ADMIN, UserRole.EDITOR, UserRole.VIEWER);
     private final UserRepository userRepository;
     private final AuthTokenRepository tokenRepository;
@@ -121,15 +120,6 @@ public class AuthService {
         AuthToken token = findToken(request);
         validateActiveUser(token);
         return AuthenticatedUser.from(token.getUser());
-    }
-
-    @Transactional
-    public AuthenticatedUser requireEditor(HttpServletRequest request) {
-        AuthenticatedUser user = requireUser(request);
-        if (!WRITER_ROLES.contains(user.role())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "没有文章管理权限");
-        }
-        return user;
     }
 
     @Transactional

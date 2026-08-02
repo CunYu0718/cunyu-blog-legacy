@@ -52,12 +52,12 @@ try {
   const capabilitiesResponse = await page.request.get('/api/site/capabilities')
   if (!capabilitiesResponse.ok()) failures.push(`capabilities: ${capabilitiesResponse.status()}`)
   const capabilities = await capabilitiesResponse.json()
-  if (capabilities.newsletterEnabled !== false || capabilities.commentNotificationsEnabled !== false) {
+  if (capabilities.newsletterEnabled !== false || capabilities.commentNotificationsEnabled !== false || capabilities.commentsEnabled !== false) {
     failures.push('capabilities: production mail flags are not reflected correctly')
   }
 
   await page.goto('/', { waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: '村雨博客', exact: true }).waitFor()
+  await page.getByRole('heading', { name: /把踩过的坑/ }).waitFor()
   if (await page.locator('link[rel="icon"]').getAttribute('href') !== '/favicon.png') {
     failures.push('metadata: site icon is missing')
   }
@@ -76,7 +76,7 @@ try {
   }
   const manifestResponse = await page.request.get('/site.webmanifest')
   const manifest = manifestResponse.ok() ? await manifestResponse.json() : null
-  if (!manifestResponse.ok() || manifest?.name !== '村雨博客' || manifest?.icons?.length !== 2) {
+  if (!manifestResponse.ok() || manifest?.name !== '村雨 · 计算机学习手记' || manifest?.icons?.length !== 2) {
     failures.push(`metadata: web manifest is invalid (${manifestResponse.status()})`)
   } else {
     for (const icon of manifest.icons) {
@@ -88,10 +88,10 @@ try {
     }
   }
   const socialImageUrl = await page.locator('meta[property="og:image"]').getAttribute('content')
-  if (!socialImageUrl?.endsWith('/og.jpg')) {
+  if (!socialImageUrl?.endsWith('/og-computer-learning.jpg')) {
     failures.push('metadata: optimized social preview image is missing')
   }
-  const socialImageResponse = await page.request.get('/og.jpg')
+  const socialImageResponse = await page.request.get('/og-computer-learning.jpg')
   const socialImageBody = socialImageResponse.ok() ? await socialImageResponse.body() : Buffer.alloc(0)
   if (!socialImageResponse.ok() || socialImageResponse.headers()['content-type'] !== 'image/jpeg') {
     failures.push(`metadata: social preview image response is invalid (${socialImageResponse.status()})`)
@@ -110,8 +110,9 @@ try {
   if (await page.evaluate(() => document.activeElement?.id) !== 'main-content') {
     failures.push('navigation: main content did not receive focus')
   }
-  await page.getByText('当前不收集访客邮箱，只需填写昵称即可评论。').waitFor()
-  if (await page.getByLabel('邮箱').count()) failures.push('comments: email field shown while notifications are disabled')
+  if (await page.locator('.comments-section').count()) failures.push('comments: disabled section was rendered')
+  const disabledCommentsResponse = await page.request.get('/api/posts/1/comments')
+  if (disabledCommentsResponse.status() !== 404) failures.push(`comments: disabled endpoint returned ${disabledCommentsResponse.status()}`)
   await assertNoOverflow(page, 'desktop article')
 
   await page.goto('/login', { waitUntil: 'networkidle' })

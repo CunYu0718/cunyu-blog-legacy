@@ -3,8 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowUpRight, Clock3, LoaderCircle, PenLine, Search, X } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { getPostStats, listCategories, listFeaturedPosts, listPosts, listTags } from '../api/posts'
-import { getSiteCapabilities } from '../api/site'
-import { subscribeToNewsletter } from '../api/subscriptions'
 import { canWrite } from '../stores/auth'
 import { clearReadingHistory, getReadingHistory } from '../utils/readingHistory'
 
@@ -21,12 +19,6 @@ const loadingMore = ref(false)
 const error = ref('')
 const loadMoreError = ref('')
 const metaError = ref('')
-const subscriptionEmail = ref('')
-const subscriptionConsent = ref(false)
-const subscriptionLoading = ref(false)
-const subscriptionMessage = ref('')
-const subscriptionError = ref('')
-const capabilities = ref({ newsletterEnabled: false })
 const readingHistory = ref([])
 const query = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const activeCategory = ref(typeof route.query.category === 'string' ? route.query.category : '')
@@ -51,7 +43,7 @@ const resultSummary = computed(() => {
 
 onMounted(async () => {
   readingHistory.value = getReadingHistory()
-  await Promise.all([loadPosts(), loadMeta(), loadCapabilities()])
+  await Promise.all([loadPosts(), loadMeta()])
 })
 
 watch([query, activeCategory, activeTag], () => {
@@ -131,14 +123,6 @@ async function loadMeta() {
   }
 }
 
-async function loadCapabilities() {
-  try {
-    capabilities.value = await getSiteCapabilities()
-  } catch {
-    // RSS remains available when the capability endpoint is temporarily unavailable.
-  }
-}
-
 function resetFilters() {
   query.value = ''
   activeCategory.value = ''
@@ -161,23 +145,6 @@ function cleanQuery(values) {
   return Object.fromEntries(Object.entries(values).filter(([, value]) => value))
 }
 
-async function subscribe() {
-  subscriptionLoading.value = true
-  subscriptionError.value = ''
-  subscriptionMessage.value = ''
-  try {
-    if (!subscriptionConsent.value) throw new Error('请先同意隐私说明')
-    await subscribeToNewsletter(subscriptionEmail.value)
-    subscriptionMessage.value = '请查看邮箱并点击确认链接。'
-    subscriptionEmail.value = ''
-    subscriptionConsent.value = false
-  } catch (err) {
-    subscriptionError.value = err.message
-  } finally {
-    subscriptionLoading.value = false
-  }
-}
-
 function clearHistory() {
   clearReadingHistory()
   readingHistory.value = []
@@ -186,18 +153,21 @@ function clearHistory() {
 
 <template>
   <section class="home-hero" aria-labelledby="home-title">
-    <img class="hero-background" src="/images/hero-anime-blue.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
+    <img class="hero-background" src="/images/hero-workspace.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
     <div class="hero-copy">
-      <p class="eyebrow">Murasame Blog · 个人知识库</p>
-      <h1 id="home-title">村雨博客</h1>
-      <p>记录代码、生活与灵感，在雨声里整理每一次思考。</p>
+      <p class="eyebrow">CunYu's Computer Learning Notes</p>
+      <h1 id="home-title">把踩过的坑，<br />写成能复用的经验。</h1>
+      <p>这里是村雨的个人计算机学习手记：从 Linux 系统、编程实践到网络排障与服务部署，记录问题、过程和验证过的答案。</p>
+      <div class="hero-topics" aria-label="主要内容方向">
+        <span>Linux 系统</span><span>编程实践</span><span>网络排障</span><span>服务部署</span>
+      </div>
       <div class="hero-actions">
-        <a class="hero-primary" href="#latest">浏览文章</a>
-        <RouterLink v-if="canWrite" class="hero-secondary" to="/admin/posts/new"><PenLine :size="17" />写文章</RouterLink>
+        <a class="hero-primary" href="#latest">开始阅读</a>
+        <RouterLink v-if="canWrite" class="hero-secondary" to="/admin/posts/new"><PenLine :size="17" />记录新经验</RouterLink>
       </div>
     </div>
     <RouterLink v-if="latestPost" class="hero-latest" :to="postPath(latestPost)">
-      <span>Latest · {{ latestPost.category || 'Notes' }}</span>
+      <span>最新记录 · {{ latestPost.category || '学习笔记' }}</span>
       <strong>{{ latestPost.title }}</strong>
       <ArrowUpRight :size="20" />
     </RouterLink>
@@ -213,7 +183,7 @@ function clearHistory() {
   <section id="latest" class="content-layout">
     <div class="feed-column">
       <header class="feed-heading">
-        <div><p class="eyebrow">Latest writing</p><h2>最近文章</h2></div>
+      <div><p class="eyebrow">Latest field notes</p><h2>最近学习记录</h2></div>
         <span>{{ pageMeta?.totalElements ?? stats.posts }} 篇</span>
       </header>
 
@@ -236,7 +206,7 @@ function clearHistory() {
             <span v-else>{{ post.title.slice(0, 1) }}</span>
           </RouterLink>
           <div class="post-card-body">
-            <div class="post-card-topline"><RouterLink v-if="post.category" :to="{ name: 'category-archive', params: { name: post.category } }">{{ post.category }}</RouterLink><span v-else>Notes</span><span>{{ formatDate(post) }}</span><span>{{ post.readingMinutes || 1 }} 分钟</span></div>
+            <div class="post-card-topline"><RouterLink v-if="post.category" :to="{ name: 'category-archive', params: { name: post.category } }">{{ post.category }}</RouterLink><span v-else>学习笔记</span><span>{{ formatDate(post) }}</span><span>{{ post.readingMinutes || 1 }} 分钟</span></div>
             <h2><RouterLink :to="postPath(post)">{{ post.title }}</RouterLink></h2>
             <p>{{ post.summary }}</p>
             <div class="tag-row">
@@ -270,18 +240,11 @@ function clearHistory() {
         <div><strong>{{ stats.categories }}</strong><span>分类</span></div>
         <div><strong>{{ stats.totalReads }}</strong><span>阅读</span></div>
       </section>
-      <section class="sidebar-card"><h3>分类</h3><div class="filter-list"><RouterLink v-for="category in categories" :key="category" :to="{ name: 'category-archive', params: { name: category } }">{{ category }}</RouterLink></div></section>
-      <section class="sidebar-card"><h3>标签</h3><div class="tag-cloud"><RouterLink v-for="tag in topTags" :key="tag" :to="{ name: 'tag-archive', params: { name: tag } }">#{{ tag }}</RouterLink></div></section>
+      <section class="sidebar-card"><h3>学习方向</h3><div class="filter-list"><RouterLink v-for="category in categories" :key="category" :to="{ name: 'category-archive', params: { name: category } }">{{ category }}</RouterLink></div></section>
+      <section class="sidebar-card"><h3>知识索引</h3><div class="tag-cloud"><RouterLink v-for="tag in topTags" :key="tag" :to="{ name: 'tag-archive', params: { name: tag } }">#{{ tag }}</RouterLink></div></section>
       <section class="sidebar-card feed-card">
-        <h3>订阅更新</h3>
-        <form v-if="capabilities.newsletterEnabled" class="subscription-form" @submit.prevent="subscribe">
-          <label>邮箱<input v-model.trim="subscriptionEmail" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com" /></label>
-          <label class="checkbox-line"><input v-model="subscriptionConsent" type="checkbox" required /><span>同意按<RouterLink to="/privacy">隐私说明</RouterLink>接收新文章通知</span></label>
-          <p v-if="subscriptionError" class="form-error" role="alert">{{ subscriptionError }}</p>
-          <p v-if="subscriptionMessage" class="success-message" aria-live="polite">{{ subscriptionMessage }}</p>
-          <button type="submit" :disabled="subscriptionLoading">{{ subscriptionLoading ? '提交中...' : '邮件订阅' }}</button>
-        </form>
-        <p v-else class="feature-note">邮件订阅暂未开放，RSS 仍会同步全部新文章。</p>
+        <h3>RSS 更新</h3>
+        <p class="feature-note">本站不收集新订阅邮箱。你可以通过 RSS 单向获取全部新文章。</p>
         <a href="/rss.xml" target="_blank" rel="alternate noopener noreferrer">使用 RSS Feed</a>
       </section>
     </aside>

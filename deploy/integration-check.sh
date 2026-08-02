@@ -13,7 +13,7 @@ APP_PID=""
 TEST_UPLOAD_ROOT=""
 CHECK_PHASE="startup"
 FRONTEND_INDEX="$PROJECT_ROOT/frontend/dist/index.html"
-SOCIAL_IMAGE="$PROJECT_ROOT/frontend/dist/og.jpg"
+SOCIAL_IMAGE="$PROJECT_ROOT/frontend/dist/og-computer-learning.jpg"
 FAVICON="$PROJECT_ROOT/frontend/dist/favicon.png"
 APPLE_TOUCH_ICON="$PROJECT_ROOT/frontend/dist/apple-touch-icon.png"
 WEB_MANIFEST="$PROJECT_ROOT/frontend/dist/site.webmanifest"
@@ -39,14 +39,14 @@ trap cleanup EXIT
 CHECK_PHASE="frontend social preview asset"
 [[ -f "$SOCIAL_IMAGE" ]]
 [[ "$(stat -c '%s' "$SOCIAL_IMAGE")" -le 300000 ]]
-grep -q '/og.jpg' "$FRONTEND_INDEX"
+grep -q '/og-computer-learning.jpg' "$FRONTEND_INDEX"
 [[ -f "$FAVICON" ]]
 [[ "$(stat -c '%s' "$FAVICON")" -le 20000 ]]
 grep -q '/favicon.png' "$FRONTEND_INDEX"
 [[ -f "$APPLE_TOUCH_ICON" ]]
 [[ "$(stat -c '%s' "$APPLE_TOUCH_ICON")" -le 50000 ]]
 [[ -f "$WEB_MANIFEST" ]]
-jq -e '.name == "村雨博客" and (.icons | length) == 2' "$WEB_MANIFEST" >/dev/null
+jq -e '.name == "村雨 · 计算机学习手记" and (.icons | length) == 2' "$WEB_MANIFEST" >/dev/null
 grep -q '/site.webmanifest' "$FRONTEND_INDEX"
 
 CHECK_PHASE="transactional backup restore"
@@ -89,13 +89,13 @@ mysql -uroot "$TEST_DATABASE" -e "
   ) VALUES
     ('integration-stable-post-a', 'IntegrationStablePaging A', 'Stable paging fixture',
      'IntegrationStablePaging content', 'Integration', 'IntegrationStablePaging', '',
-     '/images/hero-anime-blue.jpg', 0, 1, 0, 'PUBLISHED', @stable_time, NULL, @stable_time, @stable_time),
+     '/images/hero-workspace.jpg', 0, 1, 0, 'PUBLISHED', @stable_time, NULL, @stable_time, @stable_time),
     ('integration-stable-post-b', 'IntegrationStablePaging B', 'Stable paging fixture',
      'IntegrationStablePaging content', 'Integration', 'IntegrationStablePaging', '',
-     '/images/hero-anime-blue.jpg', 0, 1, 0, 'PUBLISHED', @stable_time, NULL, @stable_time, @stable_time),
+     '/images/hero-workspace.jpg', 0, 1, 0, 'PUBLISHED', @stable_time, NULL, @stable_time, @stable_time),
     ('integration-scheduled-post', 'Integration scheduled publication', 'Scheduled publication fixture',
      'Scheduled publication content', 'Integration', 'IntegrationScheduled', '',
-     '/images/hero-anime-blue.jpg', 0, 1, 0, 'SCHEDULED', NULL, '2001-01-02 00:00:00',
+     '/images/hero-workspace.jpg', 0, 1, 0, 'SCHEDULED', NULL, '2001-01-02 00:00:00',
      @stable_time, @stable_time);
 "
 STABLE_POST_A_ID="$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT id FROM posts WHERE slug = 'integration-stable-post-a';")"
@@ -132,7 +132,7 @@ done
 
 CHECK_PHASE="targeted startup repair, scheduled publication and upload cleanup"
 for attempt in {1..15}; do
-  STARTUP_REPAIR_COUNT="$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COUNT(*) FROM posts WHERE id = $STARTUP_REPAIR_POST_ID AND slug IS NOT NULL AND TRIM(slug) <> '' AND category = '随笔' AND tags = '博客, 记录' AND cover_image_url = '/images/hero-anime-blue.jpg' AND featured = 1 AND published_at = created_at;")"
+  STARTUP_REPAIR_COUNT="$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COUNT(*) FROM posts WHERE id = $STARTUP_REPAIR_POST_ID AND slug IS NOT NULL AND TRIM(slug) <> '' AND category = '随笔' AND tags = '博客, 记录' AND cover_image_url = '/images/hero-workspace.jpg' AND featured = 1 AND published_at = created_at;")"
   STARTUP_REPAIR_TAGS="$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COUNT(*) FROM post_tags WHERE post_id = $STARTUP_REPAIR_POST_ID;")"
   if [[ "$STARTUP_REPAIR_COUNT" == "1" && "$STARTUP_REPAIR_TAGS" == "2" ]]; then
     break
@@ -176,9 +176,8 @@ OVERSIZED_QUERY="${OVERSIZED_QUERY// /a}"
 [[ "$(curl --silent --output /dev/null --write-out '%{http_code}' \
   http://127.0.0.1:18080/api/posts/999999999999999999999)" == "404" ]]
 curl --fail --silent http://127.0.0.1:18080/api/site/capabilities \
-  | jq -e '.accountEmailEnabled == false and .newsletterEnabled == false and .commentNotificationsEnabled == false' >/dev/null
-curl --fail --silent 'http://127.0.0.1:18080/api/posts/1/comments?page=0&size=500' \
-  | jq -e '.size == 50 and (.content | length) <= 50 and all(.content[]; has("email") | not)' >/dev/null
+  | jq -e '.accountEmailEnabled == false and .newsletterEnabled == false and .commentNotificationsEnabled == false and .commentsEnabled == false' >/dev/null
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code}' 'http://127.0.0.1:18080/api/posts/1/comments?page=0&size=50')" == "404" ]]
 curl --fail --silent 'http://127.0.0.1:18080/api/posts/1?track=true' >/dev/null
 [[ "$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COALESCE(SUM(views), 0) FROM post_daily_stats WHERE post_id = 1;")" -ge 1 ]]
 CHECK_PHASE="stable public post pagination"
@@ -342,13 +341,15 @@ AUDIT_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
 [[ "$AUDIT_STATUS" == "403" ]]
 COMMENT_ADMIN_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   --cookie "$MEMBER_COOKIE" http://127.0.0.1:18080/api/admin/comments)"
-[[ "$COMMENT_ADMIN_STATUS" == "403" ]]
+[[ "$COMMENT_ADMIN_STATUS" == "404" ]]
 USER_LIST_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/users?page=0&size=12')"
 [[ "$USER_LIST_STATUS" == "403" ]]
 POST_ADMIN_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/admin/posts?page=0&size=12')"
 [[ "$POST_ADMIN_STATUS" == "403" ]]
+mysql -uroot "$TEST_DATABASE" -e "UPDATE user_accounts SET role = 'EDITOR' WHERE id = $MEMBER_ID;"
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/admin/posts?page=0&size=12')" == "403" ]]
 
 CHECK_PHASE="admin aggregate stats"
 mysql -uroot "$TEST_DATABASE" -e "UPDATE user_accounts SET role = 'ADMIN' WHERE id = $MEMBER_ID;"
@@ -385,25 +386,7 @@ curl --fail --silent --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/users
   | jq -e '.page == 0 and .size == 50 and (.content | length) <= 50 and .totalElements >= 1' >/dev/null
 curl --fail --silent --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/admin/audit?page=-1&size=500' \
   | jq -e '.page == 0 and .size == 100 and (.content | length) <= 100' >/dev/null
-for query in \
-  'page=0&size=2' \
-  'status=PENDING&page=0&size=2' \
-  'postId=1&page=0&size=2' \
-  'postId=1&status=PENDING&page=0&size=2'; do
-  curl --fail --silent --cookie "$MEMBER_COOKIE" "http://127.0.0.1:18080/api/admin/comments?$query" \
-    | jq -e --argjson first "$STABLE_COMMENT_B_ID" --argjson second "$STABLE_COMMENT_A_ID" \
-      '.page == 0 and .size == 2 and .content[0].id == $first and .content[1].id == $second' >/dev/null
-done
-curl --fail --silent --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/admin/comments?page=-1&size=500' \
-  | jq -e '.page == 0 and .size == 50 and (.content | length) <= 50' >/dev/null
-CHECK_PHASE="pinned public comments"
-curl --fail --silent --cookie "$MEMBER_COOKIE" -X PUT -H 'Content-Type: application/json' \
-  -d '{"status":"APPROVED"}' "http://127.0.0.1:18080/api/admin/comments/$STABLE_COMMENT_A_ID" >/dev/null
-curl --fail --silent --cookie "$MEMBER_COOKIE" -X POST \
-  "http://127.0.0.1:18080/api/admin/comments/$STABLE_COMMENT_A_ID/pin?value=true" \
-  | jq -e '.pinned == true and .status == "APPROVED"' >/dev/null
-curl --fail --silent 'http://127.0.0.1:18080/api/posts/1/comments?page=0&size=50' \
-  | jq -e --argjson pinned "$STABLE_COMMENT_A_ID" '.content[0].id == $pinned and .content[0].pinned == true' >/dev/null
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --cookie "$MEMBER_COOKIE" 'http://127.0.0.1:18080/api/admin/comments?page=0&size=2')" == "404" ]]
 curl --fail --silent --get --cookie "$MEMBER_COOKIE" \
   --data-urlencode 'category=IntegrationStablePaging' \
   --data-urlencode 'page=0' \
@@ -448,7 +431,7 @@ mysql -uroot "$TEST_DATABASE" -e "
   )
   SELECT CONCAT('integration-taxonomy-batch-', value), CONCAT('Integration taxonomy batch ', value),
     'Taxonomy batch fixture', 'Taxonomy batch fixture', 'Integration', 'IntegrationBatchCategory', '',
-    '/images/hero-anime-blue.jpg', 0, 1, 0, 'DRAFT', NULL, NULL, NOW(), NOW()
+    '/images/hero-workspace.jpg', 0, 1, 0, 'DRAFT', NULL, NULL, NOW(), NOW()
   FROM sequence_number;
 "
 [[ "$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COUNT(*) FROM posts WHERE category = 'IntegrationBatchCategory';")" == "501" ]]
@@ -547,12 +530,15 @@ BOOKMARK_STATUSES="$(seq 1 8 | xargs -P 8 -I{} curl --silent --output /dev/null 
 curl --fail --silent --cookie "$MEMBER_COOKIE" \
   http://127.0.0.1:18080/api/account/bookmarks | jq -e '.totalElements == 1 and .content[0].post.id == 1' >/dev/null
 
-CHECK_PHASE="member comments"
-curl --fail --silent --cookie "$MEMBER_COOKIE" \
+CHECK_PHASE="disabled comments and historical data compatibility"
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --cookie "$MEMBER_COOKIE" \
   -H 'Content-Type: application/json' \
   -d '{"authorName":"伪造昵称","email":"spoof@example.test","notifyReplies":true,"content":"会员联调评论","website":""}' \
-  http://127.0.0.1:18080/api/posts/1/comments >/dev/null
-[[ "$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COUNT(*) FROM comments c JOIN user_accounts u ON c.user_id = u.id WHERE u.username = '$MEMBER_USERNAME' AND c.author_name = '联调会员' AND c.email IS NULL AND c.reply_notifications = 0;")" == "1" ]]
+  http://127.0.0.1:18080/api/posts/1/comments)" == "404" ]]
+mysql -uroot "$TEST_DATABASE" -e "
+  INSERT INTO comments (post_id, parent_id, reply_notifications, author_name, email, content, status, created_at, reviewed_at, user_id)
+    VALUES (1, NULL, 0, '联调会员', NULL, '会员联调评论', 'PENDING', NOW(), NULL, $MEMBER_ID);
+"
 
 CHECK_PHASE="lightweight active session queries"
 SESSION_HASH_A="$(printf '%s' "integration-session-a-$MEMBER_SUFFIX" | sha256sum | cut -d ' ' -f 1)"

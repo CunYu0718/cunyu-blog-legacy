@@ -44,10 +44,10 @@ async function submit() {
 <template>
   <section class="auth-page">
     <aside class="auth-visual">
-      <img src="/images/hero-anime-blue.jpg" alt="蓝色夜景中使用电脑的二次元少女" fetchpriority="high" />
+      <img src="/images/hero-workspace.jpg" alt="摆有笔记本电脑和学习笔记的木质工作台" fetchpriority="high" />
       <div>
-        <p>Murasame Blog</p>
-        <strong>在安静的雨夜，把想法写成可以抵达的远方。</strong>
+        <p>CunYu's Learning Notes</p>
+        <strong>登录后收藏值得复用的经验，也为有帮助的学习记录点个赞。</strong>
       </div>
     </aside>
     <div class="auth-card">

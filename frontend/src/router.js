@@ -23,23 +23,22 @@ const AdminDashboardView = () => import('./views/AdminDashboardView.vue')
 const UserManagementView = () => import('./views/UserManagementView.vue')
 const PostManagementView = () => import('./views/PostManagementView.vue')
 const TaxonomyManagementView = () => import('./views/TaxonomyManagementView.vue')
-const CommentManagementView = () => import('./views/CommentManagementView.vue')
 const ProfileSettingsView = () => import('./views/ProfileSettingsView.vue')
 const AuditLogView = () => import('./views/AuditLogView.vue')
 const NotFoundView = () => import('./views/NotFoundView.vue')
 
 const routes = [
-  { path: '/', name: 'home', component: HomeView, meta: { title: '村雨博客', image: '/og.jpg' } },
-  { path: '/about', name: 'about', component: AboutView, meta: { title: '关于', description: '了解村雨博客的内容方向与技术栈。' } },
+  { path: '/', name: 'home', component: HomeView, meta: { title: '村雨 · 计算机学习手记', image: '/og-computer-learning.jpg' } },
+  { path: '/about', name: 'about', component: AboutView, meta: { title: '关于', description: '了解村雨的个人计算机学习路线、实践记录与复盘方式。' } },
   { path: '/login', name: 'login', component: LoginView, meta: { title: '账号登录', noindex: true } },
   { path: '/register', name: 'register', component: RegisterView, meta: { title: '注册账号', noindex: true } },
   { path: '/forgot-password', name: 'forgot-password', component: ForgotPasswordView, meta: { title: '找回密码', noindex: true } },
   { path: '/reset-password', name: 'reset-password', component: ResetPasswordView, meta: { title: '设置新密码', noindex: true } },
   { path: '/verify-email', name: 'verify-email', component: VerifyEmailView, meta: { title: '验证邮箱', noindex: true } },
-  { path: '/subscription', name: 'subscription', component: SubscriptionView, meta: { title: '邮件订阅', noindex: true } },
+  { path: '/subscription', name: 'subscription', component: SubscriptionView, meta: { title: '历史订阅链接', noindex: true } },
   { path: '/account', name: 'account', component: AccountView, meta: { title: '个人中心', requiresAuth: true, noindex: true } },
-  { path: '/privacy', name: 'privacy', component: PrivacyView, meta: { title: '隐私说明', description: '村雨博客账号与互动数据隐私说明。' } },
-  { path: '/archives', name: 'archives', component: ArchiveIndexView, meta: { title: '文章归档', description: '按年月浏览村雨博客的全部文章。' } },
+  { path: '/privacy', name: 'privacy', component: PrivacyView, meta: { title: '隐私说明', description: '村雨计算机学习手记的账号、点赞与收藏数据说明。' } },
+  { path: '/archives', name: 'archives', component: ArchiveIndexView, meta: { title: '文章归档', description: '按年月浏览村雨的计算机学习经验与实践记录。' } },
   { path: '/archives/:year/:month', name: 'period-archive', component: PeriodArchiveView, props: true, meta: { title: '月份归档' } },
   { path: '/authors/:name', name: 'author-archive', component: ArchiveView, props: { kind: 'author' }, meta: { title: '作者归档' } },
   { path: '/categories/:name', name: 'category-archive', component: ArchiveView, props: { kind: 'category' }, meta: { title: '分类归档' } },
@@ -54,7 +53,6 @@ const routes = [
       { path: 'posts/new', name: 'admin-post-new', component: EditorView, meta: { title: '新建文章', requiresWrite: true } },
       { path: 'posts/:id/edit', name: 'admin-post-edit', component: EditorView, props: true, meta: { title: '编辑文章', requiresWrite: true } },
       { path: 'taxonomy', name: 'admin-taxonomy', component: TaxonomyManagementView, meta: { title: '分类标签', requiresWrite: true } },
-      { path: 'comments', name: 'admin-comments', component: CommentManagementView, meta: { title: '评论审核', requiresWrite: true } },
       { path: 'users', name: 'admin-users', component: UserManagementView, meta: { title: '用户管理', requiresAdmin: true } },
       { path: 'security', name: 'admin-security', component: ProfileSettingsView, meta: { title: '账号安全' } },
       { path: 'audit', name: 'admin-audit', component: AuditLogView, meta: { title: '操作审计', requiresAdmin: true } }
@@ -110,7 +108,7 @@ router.afterEach((to, from) => {
   if (to.name !== 'post-detail') {
     const filteredHome = to.name === 'home' && Object.keys(to.query).length > 0
     setPageSeo({
-      title: to.meta.title || '村雨博客',
+      title: to.meta.title || '村雨 · 计算机学习手记',
       description: to.meta.description,
       image: to.meta.image,
       path: filteredHome ? '/' : to.fullPath,

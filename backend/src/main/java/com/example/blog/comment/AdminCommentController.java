@@ -6,6 +6,7 @@ import com.example.blog.admin.AuditService;
 import com.example.blog.common.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/comments")
+@ConditionalOnProperty(name = "blog.comments.enabled", havingValue = "true")
 public class AdminCommentController {
     private final AuthService authService;
     private final CommentService commentService;
@@ -38,7 +40,7 @@ public class AdminCommentController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return PageResponse.from(commentService.findAll(status, postId, page, size), CommentResponse::from);
     }
 
@@ -48,7 +50,7 @@ public class AdminCommentController {
             @PathVariable Long id,
             @Valid @RequestBody CommentReviewRequest request
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         CommentResponse response = commentService.review(id, request);
         auditService.record(user, servletRequest, "REVIEW_" + request.status(), "COMMENT", id, response.postTitle());
         return response;
@@ -60,7 +62,7 @@ public class AdminCommentController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "true") boolean value
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         CommentResponse response = commentService.setPinned(id, value);
         auditService.record(user, servletRequest, value ? "PIN" : "UNPIN", "COMMENT", id, response.postTitle());
         return response;
@@ -71,7 +73,7 @@ public class AdminCommentController {
             HttpServletRequest request,
             @PathVariable Long id
     ) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         commentService.delete(id);
         auditService.record(user, request, "DELETE", "COMMENT", id, null);
         return ResponseEntity.noContent().build();

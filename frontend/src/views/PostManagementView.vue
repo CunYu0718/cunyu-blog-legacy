@@ -123,7 +123,7 @@ function restore(post) {
 }
 
 function purge(post) {
-  if (!window.confirm(`永久删除《${post.title}》及其评论？此操作无法撤销。`)) {
+  if (!window.confirm(`永久删除《${post.title}》及其旧版本历史评论数据？此操作无法撤销。`)) {
     return
   }
   runFor(post, () => purgePost(post.id))

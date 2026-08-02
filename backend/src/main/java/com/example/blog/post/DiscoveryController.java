@@ -113,8 +113,8 @@ public class DiscoveryController {
     public ResponseEntity<String> rss() {
         List<RssPostEntry> posts = postService.findRssEntries();
         StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel>")
-                .append("<title>村雨博客</title><link>").append(escape(baseUrl)).append("</link>")
-                .append("<description>记录代码、生活与灵感</description><language>zh-CN</language>");
+                .append("<title>村雨 · 计算机学习手记</title><link>").append(escape(baseUrl)).append("</link>")
+                .append("<description>记录 Linux、编程、网络排障与服务部署中的可复用经验</description><language>zh-CN</language>");
         posts.forEach(post -> {
             String link = baseUrl + "/posts/" + encode(post.slug());
             xml.append("<item><title>").append(escape(post.title())).append("</title>")

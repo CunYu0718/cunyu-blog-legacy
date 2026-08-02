@@ -1,21 +1,22 @@
-const DEFAULT_DESCRIPTION = '记录代码、生活与灵感，在雨声里整理每一次思考。'
+const SITE_NAME = '村雨 · 计算机学习手记'
+const DEFAULT_DESCRIPTION = '记录 Linux、编程、网络排障与服务部署中的真实问题、实践过程和可复用经验。'
 
 export function setPageSeo({
-  title = '村雨博客',
+  title = SITE_NAME,
   description = DEFAULT_DESCRIPTION,
   path = '/',
-  image = '/og.jpg',
-  imageAlt = '村雨博客：代码、生活与笔记',
+  image = '/og-computer-learning.jpg',
+  imageAlt = '村雨计算机学习手记：把折腾过的电脑写成可复用的经验',
   type = 'website',
   noindex = false
 } = {}) {
-  document.title = title === '村雨博客' ? title : `${title} · 村雨博客`
+  document.title = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`
   const canonical = new URL(path, window.location.origin).href
   const imageUrl = image ? new URL(image, window.location.origin).href : ''
   setMeta('name', 'description', description)
   setMeta('name', 'robots', noindex ? 'noindex,nofollow' : 'index,follow')
   setMeta('property', 'og:type', type)
-  setMeta('property', 'og:site_name', '村雨博客')
+  setMeta('property', 'og:site_name', SITE_NAME)
   setMeta('property', 'og:title', title)
   setMeta('property', 'og:description', description)
   setMeta('property', 'og:url', canonical)

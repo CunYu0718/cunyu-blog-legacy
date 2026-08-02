@@ -43,7 +43,7 @@ async function loadPosts({ append = false } = {}) {
     pageMeta.value = result
     setPageSeo({
       title: `${title.value}文章归档`,
-      description: `浏览村雨博客在${title.value}发布的文章。`,
+      description: `浏览村雨计算机学习手记在${title.value}发布的实践记录。`,
       path: `/archives/${numericYear.value}/${numericMonth.value}`,
       noindex: result.totalElements === 0
     })

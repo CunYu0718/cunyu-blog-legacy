@@ -1,6 +1,7 @@
 package com.example.blog.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
@@ -23,6 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
@@ -82,5 +84,26 @@ class AuthServiceTest {
         verify(tokenRepository).findActiveSessionIds(eq(7L), any(), pageable.capture());
         assertThat(pageable.getValue().getPageNumber()).isZero();
         assertThat(pageable.getValue().getPageSize()).isEqualTo(20);
+    }
+
+    @Test
+    void legacyEditorCannotUseArticleAuthoringEndpoints() {
+        UserAccount editor = new UserAccount();
+        ReflectionTestUtils.setField(editor, "id", 8L);
+        editor.setUsername("legacy-editor");
+        editor.setDisplayName("Legacy Editor");
+        editor.setRole(UserRole.EDITOR);
+        editor.setEnabled(true);
+        AuthToken token = new AuthToken();
+        token.setUser(editor);
+        token.setExpiresAt(LocalDateTime.now().plusHours(1));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setCookies(new jakarta.servlet.http.Cookie(AuthService.SESSION_COOKIE_NAME, "editor-token"));
+        when(tokenCodec.hash("editor-token")).thenReturn("editor-token-hash");
+        when(tokenRepository.findByTokenHashAndRevokedAtIsNull("editor-token-hash"))
+                .thenReturn(Optional.of(token));
+
+        assertThatThrownBy(() -> authService.requireAdmin(request))
+                .hasMessage("需要管理员权限");
     }
 }

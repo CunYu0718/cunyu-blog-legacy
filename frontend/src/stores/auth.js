@@ -19,7 +19,7 @@ export const authState = reactive({
 
 export const isAuthenticated = computed(() => Boolean(authState.user && !isSessionExpired()))
 export const isAdmin = computed(() => isAuthenticated.value && authState.user?.role === 'ADMIN')
-export const canWrite = computed(() => isAuthenticated.value && ['ADMIN', 'EDITOR'].includes(authState.user?.role))
+export const canWrite = computed(() => isAdmin.value)
 export const isStaff = computed(() => isAuthenticated.value && ['ADMIN', 'EDITOR', 'VIEWER'].includes(authState.user?.role))
 
 export function isSessionExpired() {

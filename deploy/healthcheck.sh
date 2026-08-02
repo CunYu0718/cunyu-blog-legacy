@@ -41,9 +41,9 @@ notify() {
 
 if [[ "$next_state" != "$previous_state" ]]; then
   if [[ "$next_state" == up ]]; then
-    notify "村雨博客健康检查已恢复：后端、公开页面与内容发现接口均正常。"
+    notify "村雨计算机学习手记健康检查已恢复：后端、公开页面与内容发现接口均正常。"
   else
-    notify "村雨博客健康检查失败：backend=$backend_ok frontend=$frontend_ok discovery=$discovery_ok"
+    notify "村雨计算机学习手记健康检查失败：backend=$backend_ok frontend=$frontend_ok discovery=$discovery_ok"
   fi
 fi
 printf '%s\n' "$next_state" > "$STATE_FILE"

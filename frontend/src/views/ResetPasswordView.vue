@@ -36,7 +36,7 @@ async function submit() {
 <template>
   <section class="auth-page compact-auth-page">
     <aside class="auth-visual">
-      <img src="/images/hero-anime-blue.jpg" alt="蓝色夜景中使用电脑的二次元少女" fetchpriority="high" />
+      <img src="/images/hero-workspace.jpg" alt="摆有笔记本电脑和学习笔记的木质工作台" fetchpriority="high" />
       <div><p>Secure Account</p><strong>设置一个新的强密码，已有登录会话将全部退出。</strong></div>
     </aside>
     <div class="auth-card">

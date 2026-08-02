@@ -11,15 +11,18 @@ public class SiteCapabilitiesController {
     private final boolean accountEmailEnabled;
     private final boolean newsletterEnabled;
     private final boolean commentNotificationsEnabled;
+    private final boolean commentsEnabled;
 
     public SiteCapabilitiesController(
             @Value("${blog.account-email.enabled:false}") boolean accountEmailEnabled,
             @Value("${blog.newsletter.enabled:false}") boolean newsletterEnabled,
-            @Value("${blog.notifications.enabled:false}") boolean commentNotificationsEnabled
+            @Value("${blog.notifications.enabled:false}") boolean commentNotificationsEnabled,
+            @Value("${blog.comments.enabled:false}") boolean commentsEnabled
     ) {
         this.accountEmailEnabled = accountEmailEnabled;
         this.newsletterEnabled = newsletterEnabled;
         this.commentNotificationsEnabled = commentNotificationsEnabled;
+        this.commentsEnabled = commentsEnabled;
     }
 
     @GetMapping("/capabilities")
@@ -27,14 +30,16 @@ public class SiteCapabilitiesController {
         return new SiteCapabilitiesResponse(
                 accountEmailEnabled,
                 newsletterEnabled,
-                commentNotificationsEnabled
+                commentNotificationsEnabled,
+                commentsEnabled
         );
     }
 
     public record SiteCapabilitiesResponse(
             boolean accountEmailEnabled,
             boolean newsletterEnabled,
-            boolean commentNotificationsEnabled
+            boolean commentNotificationsEnabled,
+            boolean commentsEnabled
     ) {
     }
 }

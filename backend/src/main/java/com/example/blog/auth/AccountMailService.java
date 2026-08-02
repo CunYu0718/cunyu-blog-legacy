@@ -35,14 +35,14 @@ public class AccountMailService {
     public void sendVerification(String email, String token) {
         if (!enabled) return;
         String link = baseUrl + "/verify-email?token=" + encode(token);
-        send(email, "验证你的村雨博客邮箱", "请在 24 小时内打开下面的链接完成邮箱验证：\n\n" + link);
+        send(email, "验证你的村雨计算机学习手记邮箱", "请在 24 小时内打开下面的链接完成邮箱验证：\n\n" + link);
     }
 
     @Async
     public void sendPasswordReset(String email, String token) {
         if (!enabled) return;
         String link = baseUrl + "/reset-password?token=" + encode(token);
-        send(email, "重置你的村雨博客密码", "请在 30 分钟内打开下面的链接设置新密码：\n\n" + link
+        send(email, "重置你的村雨计算机学习手记密码", "请在 30 分钟内打开下面的链接设置新密码：\n\n" + link
                 + "\n\n如果不是你本人操作，请忽略这封邮件。");
     }
 

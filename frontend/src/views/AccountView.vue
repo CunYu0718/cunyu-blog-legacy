@@ -104,7 +104,7 @@ async function removeBookmark(item) {
 }
 
 async function removeAccount() {
-  if (!window.confirm('确定永久注销账号吗？收藏和点赞将被删除，历史评论会匿名保留。')) return
+  if (!window.confirm('确定永久注销账号吗？收藏和点赞将被删除，旧版本的历史评论数据会匿名保留。')) return
   error.value = ''
   try {
     await deleteAccount(deletePassword.value)
@@ -159,7 +159,7 @@ function postPath(post) {
         <h2><UserRound :size="18" />个人资料</h2>
         <label>用户名<input :value="authState.user?.username" disabled /></label>
         <label>显示昵称<input v-model.trim="form.displayName" required maxlength="60" autocomplete="name" /></label>
-        <label>邮箱<input v-model.trim="form.email" type="email" required maxlength="120" autocomplete="email" /><small>不会在公开评论中显示。</small></label>
+        <label>邮箱<input v-model.trim="form.email" type="email" required maxlength="120" autocomplete="email" /><small>仅用于账号安全和你主动开启的邮件服务，不会公开。</small></label>
         <button type="submit" :disabled="saving"><Save :size="16" />{{ saving ? '保存中...' : '保存资料' }}</button>
       </form>
 
@@ -186,12 +186,12 @@ function postPath(post) {
     <ProfileSettingsView embedded />
 
     <section class="admin-panel account-data-panel">
-      <div><h2>我的数据</h2><p>下载账号资料、评论、点赞、收藏和当前会话的 JSON 副本。</p></div>
+      <div><h2>我的数据</h2><p>下载账号资料、旧版本历史评论数据、点赞、收藏和当前会话的 JSON 副本。</p></div>
       <button type="button" class="plain-button" :disabled="exporting" @click="downloadData"><Download :size="16" />{{ exporting ? '导出中...' : '导出数据' }}</button>
     </section>
 
     <section v-if="authState.user?.role === 'USER'" class="admin-panel account-danger-zone">
-      <div><h2>注销账号</h2><p>注销后收藏、点赞和登录会话会删除，历史评论将匿名保留。</p></div>
+      <div><h2>注销账号</h2><p>注销后收藏、点赞和登录会话会删除，旧版本的历史评论数据将匿名保留。</p></div>
       <form @submit.prevent="removeAccount"><label>输入当前密码确认<input v-model="deletePassword" type="password" required autocomplete="current-password" /></label><button type="submit" class="danger-button"><Trash2 :size="16" />永久注销</button></form>
     </section>
   </section>

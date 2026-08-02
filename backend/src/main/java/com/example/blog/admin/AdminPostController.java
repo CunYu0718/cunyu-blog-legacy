@@ -52,19 +52,19 @@ public class AdminPostController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size
     ) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return PageResponse.from(postService.findAdminPosts(q, category, status, page, size), Function.identity());
     }
 
     @GetMapping("/{id}")
     public Post detail(HttpServletRequest request, @PathVariable Long id) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return postService.findAdminById(id);
     }
 
     @PostMapping
     public ResponseEntity<Post> create(HttpServletRequest servletRequest, @Valid @RequestBody PostRequest request) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         Post post = postService.create(request);
         auditService.record(user, servletRequest, "CREATE", "POST", post.getId(), post.getTitle());
         return ResponseEntity.created(URI.create("/api/admin/posts/" + post.getId())).body(post);
@@ -76,7 +76,7 @@ public class AdminPostController {
             @PathVariable Long id,
             @Valid @RequestBody PostRequest request
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         revisionService.capture(postService.findAdminById(id), user.id());
         Post post = postService.update(id, request);
         auditService.record(user, servletRequest, "UPDATE", "POST", id, post.getTitle());
@@ -85,7 +85,7 @@ public class AdminPostController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> trash(HttpServletRequest request, @PathVariable Long id) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         Post post = postService.findAdminById(id);
         revisionService.capture(post, user.id());
         postService.trash(id);
@@ -95,7 +95,7 @@ public class AdminPostController {
 
     @PostMapping("/{id}/restore")
     public Post restore(HttpServletRequest request, @PathVariable Long id) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         Post post = postService.restore(id);
         auditService.record(user, request, "RESTORE", "POST", id, post.getTitle());
         return post;
@@ -103,7 +103,7 @@ public class AdminPostController {
 
     @DeleteMapping("/{id}/purge")
     public ResponseEntity<Void> purge(HttpServletRequest request, @PathVariable Long id) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         String title = postService.findAdminById(id).getTitle();
         postService.purge(id);
         auditService.record(user, request, "PURGE", "POST", id, title);
