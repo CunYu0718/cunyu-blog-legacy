@@ -28,6 +28,7 @@ public class AuthController {
     private final AccountActionRateLimiter accountActionRateLimiter;
     private final ClientAddressResolver addressResolver;
     private final AccountRecoveryService accountRecoveryService;
+    private final RegistrationEmailCodeService registrationEmailCodeService;
     private final boolean secureCookies;
 
     public AuthController(
@@ -37,6 +38,7 @@ public class AuthController {
             AccountActionRateLimiter accountActionRateLimiter,
             ClientAddressResolver addressResolver,
             AccountRecoveryService accountRecoveryService,
+            RegistrationEmailCodeService registrationEmailCodeService,
             @Value("${blog.security.secure-cookies:false}") boolean secureCookies
     ) {
         this.authService = authService;
@@ -45,7 +47,22 @@ public class AuthController {
         this.accountActionRateLimiter = accountActionRateLimiter;
         this.addressResolver = addressResolver;
         this.accountRecoveryService = accountRecoveryService;
+        this.registrationEmailCodeService = registrationEmailCodeService;
         this.secureCookies = secureCookies;
+    }
+
+    @PostMapping("/registration/email-code")
+    public ResponseEntity<Void> sendRegistrationEmailCode(
+            HttpServletRequest servletRequest,
+            @Valid @RequestBody RegistrationEmailCodeRequest request
+    ) {
+        if (request.website() != null && !request.website().isBlank()) {
+            return ResponseEntity.accepted().build();
+        }
+        String address = addressResolver.resolve(servletRequest);
+        accountActionRateLimiter.consume(address, request.email());
+        registrationEmailCodeService.sendCode(request.email());
+        return ResponseEntity.accepted().build();
     }
 
     @PostMapping("/register")

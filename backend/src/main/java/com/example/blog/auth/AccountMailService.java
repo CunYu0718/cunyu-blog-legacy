@@ -39,6 +39,13 @@ public class AccountMailService {
     }
 
     @Async
+    public void sendRegistrationCode(String email, String code) {
+        if (!enabled) return;
+        send(email, "你的村雨手记注册验证码", "你的注册验证码是：" + code
+                + "\n\n验证码在 10 分钟内有效，请勿转发给他人。如果不是你本人操作，请忽略这封邮件。");
+    }
+
+    @Async
     public void sendPasswordReset(String email, String token) {
         if (!enabled) return;
         String link = baseUrl + "/reset-password?token=" + encode(token);

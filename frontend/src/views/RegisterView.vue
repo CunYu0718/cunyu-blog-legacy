@@ -1,8 +1,8 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ArrowRight, MailCheck, UserPlus } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
-import { registerAccount } from '../api/auth'
+import { registerAccount, requestRegistrationEmailCode } from '../api/auth'
 import { getSiteCapabilities } from '../api/site'
 import { setSession } from '../stores/auth'
 
@@ -10,17 +10,23 @@ const router = useRouter()
 const error = ref('')
 const loading = ref(false)
 const capabilities = ref(null)
-const verificationPending = ref(false)
-const registeredEmail = ref('')
+const sendingCode = ref(false)
+const codeSent = ref(false)
+const codeMessage = ref('')
+const cooldown = ref(0)
+let cooldownTimer
 const form = reactive({
   username: '',
   displayName: '',
   email: '',
+  emailCode: '',
   password: '',
   confirmPassword: '',
   website: '',
   acceptedTerms: false
 })
+
+onBeforeUnmount(() => globalThis.clearInterval(cooldownTimer))
 
 onMounted(async () => {
   try {
@@ -29,6 +35,31 @@ onMounted(async () => {
     capabilities.value = { accountEmailEnabled: false }
   }
 })
+
+async function sendCode() {
+  error.value = ''
+  codeMessage.value = ''
+  if (!form.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    error.value = '请先填写正确的邮箱地址'
+    return
+  }
+  sendingCode.value = true
+  try {
+    await requestRegistrationEmailCode(form.email, form.website)
+    codeSent.value = true
+    codeMessage.value = '验证码已发送，10 分钟内有效。'
+    cooldown.value = 60
+    globalThis.clearInterval(cooldownTimer)
+    cooldownTimer = globalThis.setInterval(() => {
+      cooldown.value -= 1
+      if (cooldown.value <= 0) globalThis.clearInterval(cooldownTimer)
+    }, 1000)
+  } catch (err) {
+    error.value = err.message
+  } finally {
+    sendingCode.value = false
+  }
+}
 
 async function submit() {
   error.value = ''
@@ -42,16 +73,12 @@ async function submit() {
       username: form.username,
       displayName: form.displayName,
       email: form.email,
+      emailCode: form.emailCode,
       password: form.password,
       website: form.website,
       acceptedTerms: form.acceptedTerms
     })
     if (!session) return
-    if (session.verificationRequired) {
-      registeredEmail.value = form.email
-      verificationPending.value = true
-      return
-    }
     setSession(session)
     router.push('/account')
   } catch (err) {
@@ -72,24 +99,18 @@ async function submit() {
       </div>
     </aside>
     <div class="auth-card">
-      <template v-if="verificationPending">
-        <span class="auth-icon"><MailCheck :size="24" /></span>
-        <div class="page-heading compact"><p>Email Verification</p><h1>查收验证邮件</h1></div>
-        <div class="auth-result" aria-live="polite">
-          <p>验证邮件已发送到 <strong>{{ registeredEmail }}</strong>。请在 24 小时内打开邮件中的链接，验证成功后再登录。</p>
-          <RouterLink class="primary-link" to="/login">完成验证后登录</RouterLink>
-          <p class="auth-switch">没有收到？<RouterLink :to="{ name: 'resend-verification', query: { email: registeredEmail } }">重新发送验证邮件</RouterLink></p>
-        </div>
-      </template>
-      <template v-else>
-        <span class="auth-icon"><UserPlus :size="24" /></span>
-        <div class="page-heading compact"><p>Member Register</p><h1>注册普通用户</h1></div>
-        <form class="auth-form" @submit.prevent="submit">
+      <span class="auth-icon"><UserPlus :size="24" /></span>
+      <div class="page-heading compact"><p>Member Register</p><h1>注册普通用户</h1></div>
+      <form class="auth-form" @submit.prevent="submit">
         <div class="form-row">
           <label>用户名<input v-model.trim="form.username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_]+" autocomplete="username" /><small>仅限字母、数字和下划线</small></label>
           <label>显示昵称<input v-model.trim="form.displayName" required maxlength="60" autocomplete="name" /></label>
         </div>
-        <label>邮箱<input v-model.trim="form.email" type="email" required maxlength="120" autocomplete="email" /><small>用于账号识别，不会公开。</small></label>
+        <div class="email-code-row">
+          <label>邮箱<input v-model.trim="form.email" type="email" required maxlength="120" autocomplete="email" /><small>用于账号验证和密码找回，不会公开。</small></label>
+          <button v-if="capabilities?.accountEmailEnabled" type="button" class="plain-button email-code-button" :disabled="sendingCode || cooldown > 0" @click="sendCode"><MailCheck :size="16" />{{ sendingCode ? '发送中' : cooldown > 0 ? `${cooldown}s` : codeSent ? '重新发送' : '获取验证码' }}</button>
+        </div>
+        <label v-if="capabilities?.accountEmailEnabled">邮箱验证码<input v-model.trim="form.emailCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="请输入六位验证码" /><small v-if="codeMessage" class="email-code-status">{{ codeMessage }}</small></label>
         <p v-if="capabilities && !capabilities.accountEmailEnabled" class="capability-note">当前暂未开放验证邮件和密码找回，注册后请妥善保存密码。</p>
         <div class="form-row">
           <label>密码<input v-model="form.password" type="password" required minlength="10" maxlength="80" autocomplete="new-password" /></label>
@@ -100,8 +121,7 @@ async function submit() {
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
         <button type="submit" :disabled="loading">{{ loading ? '注册中...' : '注册并登录' }}<ArrowRight :size="18" /></button>
         <p class="auth-switch">已有账号？<RouterLink to="/login">直接登录</RouterLink></p>
-        </form>
-      </template>
+      </form>
     </div>
   </section>
 </template>

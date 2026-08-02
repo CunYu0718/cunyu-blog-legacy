@@ -11,7 +11,7 @@
 - 编辑：Markdown/GFM、代码高亮、目录、图片上传、本地与云端自动保存、历史版本恢复、发布检查及搜索分享预览
 - 阅读：首页分页与全文搜索、分类/标签归档、阅读量去重、阅读进度、设备端续读、分享/复制/打印、代码复制、图片放大、深色模式与响应式导航
 - 互动：评论功能已关闭，仅保留需要登录的文章点赞与收藏；旧版本评论数据仍保留在数据库和个人数据导出中
-- 会员：访客开放注册；启用账号邮件后必须先验证邮箱才能登录，支持验证邮件重发、个人资料、点赞、收藏、个人中心与账号注销
+- 会员：访客开放注册；启用账号邮件后需先获取并填写六位邮箱验证码，校验通过后完成注册并登录，支持个人资料、点赞、收藏、个人中心与账号注销
 - 管理：仅 `ADMIN` 可以编写、编辑和发布文章；后台保留用户、角色、会话、审计日志、阅读趋势表格及 CSV 导出
 - 安全：邮箱验证与密码找回、密码哈希、账号与 IP 登录限流、TOTP 双因素认证及恢复码、安全 Cookie、会话撤销
 - 订阅：新邮件订阅已关闭，仅保留无表单、无需邮箱的 RSS；旧版本退订链接仍可使用
@@ -54,7 +54,8 @@ export BLOG_DB_PASSWORD='replace-me'
 - `/api/posts/{id}/comments` 与 `/api/admin/comments`：默认不注册，评论功能关闭
 - `POST /api/subscriptions`：新订阅固定返回暂未开放；`confirm|unsubscribe` 仅兼容旧版本链接
 - `POST /api/auth/login`、`GET /api/auth/me`、`POST /api/auth/logout`
-- `POST /api/auth/register`：普通用户自助注册；账号邮件启用时发送验证邮件且不直接登录
+- `POST /api/auth/registration/email-code`：向尚未注册的邮箱发送 10 分钟有效的六位注册验证码
+- `POST /api/auth/register`：校验邮箱验证码后创建普通用户、标记邮箱已验证并登录
 - `POST /api/auth/email/verification/resend|verify`：匿名重发验证邮件与验证令牌提交
 - `GET|DELETE /api/auth/sessions`：会话管理
 - `POST /api/auth/totp/setup|enable`、`DELETE /api/auth/totp`：双因素认证
@@ -76,7 +77,7 @@ install -d -m 0700 /etc/blog
 install -m 0600 deploy/blog.env.example /etc/blog/blog.env
 ```
 
-评论控制器通过 `blog.comments.enabled=false` 固定关闭，旧评论表仅用于历史数据兼容。账号邮箱验证与密码找回由 `BLOG_ACCOUNT_EMAIL_ENABLED` 单独控制；启用时必须同时配置可投递的 SMTP 主机、端口、账号、授权码和发件地址，未验证的普通用户不能登录。`blog.newsletter.enabled=false` 固定关闭新的邮件订阅，公开更新仅通过 RSS 提供。生产环境应在 SMTP 投递验证通过后启用账号邮件能力。
+评论控制器通过 `blog.comments.enabled=false` 固定关闭，旧评论表仅用于历史数据兼容。账号邮箱验证码与密码找回由 `BLOG_ACCOUNT_EMAIL_ENABLED` 单独控制；启用时必须同时配置可投递的 SMTP 主机、端口、账号、授权码和发件地址。注册验证码使用 BCrypt 哈希保存，10 分钟失效并限制请求与尝试次数，校验成功后立即删除。`blog.newsletter.enabled=false` 固定关闭新的邮件订阅，公开更新仅通过 RSS 提供。生产环境应在 SMTP 投递验证通过后启用账号邮件能力。
 
 设置 `BLOG_ALERT_WEBHOOK` 后，五分钟一次的端到端健康检查会在故障和恢复时发送 Webhook，备份任务失败也会发送告警。Webhook 接收端需接受 `{"text":"..."}` JSON；未配置时仍会保留 systemd 失败状态和日志。
 

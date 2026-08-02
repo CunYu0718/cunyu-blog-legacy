@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   requestPasswordReset,
   requestEmailVerification,
+  requestRegistrationEmailCode,
   resetPassword,
   sendEmailVerification,
   setupTotp,
@@ -93,6 +94,21 @@ test('email verification can be resent without exposing account existence', asyn
   await requestEmailVerification('reader@example.com')
 
   assert.equal(calls[0].url, '/api/auth/email/verification/resend')
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    email: 'reader@example.com', website: ''
+  })
+})
+
+test('registration requests a numeric code through a dedicated endpoint', async () => {
+  const calls = []
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options })
+    return mockResponse(202)
+  }
+
+  await requestRegistrationEmailCode('reader@example.com')
+
+  assert.equal(calls[0].url, '/api/auth/registration/email-code')
   assert.deepEqual(JSON.parse(calls[0].options.body), {
     email: 'reader@example.com', website: ''
   })

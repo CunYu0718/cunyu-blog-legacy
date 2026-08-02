@@ -1845,6 +1845,30 @@ label {
   padding-inline: 16px;
 }
 
+.email-code-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.email-code-row > label {
+  min-width: 0;
+}
+
+.email-code-button {
+  min-width: 116px;
+  min-height: 43px;
+  margin-bottom: 25px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+.email-code-status {
+  color: var(--forest);
+  font-weight: 700;
+}
+
 .auth-switch {
   margin: 0;
   color: var(--muted);

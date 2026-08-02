@@ -269,10 +269,10 @@ MEMBER_PASSWORD="CodexMember!2026"
 REGISTER_STATUS="$(curl --silent --output "$MEMBER_RESPONSE" --write-out '%{http_code}' \
   --cookie-jar "$MEMBER_COOKIE" \
   -H 'Content-Type: application/json' \
-  -d "{\"username\":\"$MEMBER_USERNAME\",\"displayName\":\"联调会员\",\"email\":\"$MEMBER_EMAIL\",\"password\":\"$MEMBER_PASSWORD\",\"website\":\"\",\"acceptedTerms\":true}" \
+  -d "{\"username\":\"$MEMBER_USERNAME\",\"displayName\":\"联调会员\",\"email\":\"$MEMBER_EMAIL\",\"emailCode\":\"\",\"password\":\"$MEMBER_PASSWORD\",\"website\":\"\",\"acceptedTerms\":true}" \
   http://127.0.0.1:18080/api/auth/register)"
 [[ "$REGISTER_STATUS" == "201" ]]
-jq -e '.user.role == "USER" and .user.displayName == "联调会员"' "$MEMBER_RESPONSE" >/dev/null
+jq -e '.verificationRequired == false and .user.role == "USER" and .user.displayName == "联调会员"' "$MEMBER_RESPONSE" >/dev/null
 MEMBER_ID="$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT id FROM user_accounts WHERE username = '$MEMBER_USERNAME';")"
 [[ -n "$MEMBER_ID" ]]
 [[ "$(mysql -uroot -N "$TEST_DATABASE" -e "SELECT COUNT(*) FROM user_accounts WHERE id = $MEMBER_ID AND privacy_accepted_at IS NOT NULL AND privacy_version = '2026-08-01';")" == "1" ]]
