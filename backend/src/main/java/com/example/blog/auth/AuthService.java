@@ -61,6 +61,11 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
+        if (accountRecoveryService.isEmailVerificationEnabled()
+                && user.getRole() == UserRole.USER
+                && user.getEmailVerifiedAt() == null) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "请先完成邮箱验证；未收到邮件时可重新发送");
+        }
         if (Boolean.TRUE.equals(user.getTotpEnabled())) {
             boolean verified = totpService.verify(user.getTotpSecret(), request.otp())
                     || recoveryCodeService.consume(user.getId(), request.otp());
@@ -73,7 +78,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthSession register(RegistrationRequest request, String address, String userAgent) {
+    public RegistrationResult register(RegistrationRequest request, String address, String userAgent) {
         String username = request.username().trim();
         String email = request.email().trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.existsByUsernameIgnoreCase(username)
@@ -92,7 +97,11 @@ public class AuthService {
         user.setPrivacyVersion("2026-08-01");
         userRepository.save(user);
         accountRecoveryService.sendVerification(user.getId());
-        return createSession(user, address, userAgent);
+        if (accountRecoveryService.isEmailVerificationEnabled()) {
+            return new RegistrationResult(true, null, UserResponse.from(user));
+        }
+        AuthSession session = createSession(user, address, userAgent);
+        return new RegistrationResult(false, session, session.user());
     }
 
     @Transactional

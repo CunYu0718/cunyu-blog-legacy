@@ -37,6 +37,10 @@ public class AccountRecoveryService {
         this.mailService = mailService;
     }
 
+    public boolean isEmailVerificationEnabled() {
+        return mailService.isEnabled();
+    }
+
     @Transactional
     public void sendVerification(Long userId) {
         if (!mailService.isEnabled()) {
@@ -49,6 +53,20 @@ public class AccountRecoveryService {
         }
         String token = issue(user, AccountActionType.EMAIL_VERIFICATION, Duration.ofHours(24));
         mailService.sendVerification(user.getEmail(), token);
+    }
+
+    @Transactional
+    public void requestVerification(String email) {
+        if (!mailService.isEnabled() || email == null || email.isBlank()) {
+            return;
+        }
+        userRepository.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT))
+                .filter(user -> Boolean.TRUE.equals(user.getEnabled()))
+                .filter(user -> user.getEmailVerifiedAt() == null)
+                .ifPresent(user -> {
+                    String token = issue(user, AccountActionType.EMAIL_VERIFICATION, Duration.ofHours(24));
+                    mailService.sendVerification(user.getEmail(), token);
+                });
     }
 
     @Transactional

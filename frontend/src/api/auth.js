@@ -53,6 +53,13 @@ export function sendEmailVerification() {
   return request('/api/auth/email/verification', { method: 'POST', auth: true })
 }
 
+export function requestEmailVerification(email, website = '') {
+  return request('/api/auth/email/verification/resend', {
+    method: 'POST',
+    body: JSON.stringify({ email, website })
+  })
+}
+
 export function verifyEmail(token) {
   return request('/api/auth/email/verify', {
     method: 'POST',

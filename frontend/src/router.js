@@ -15,6 +15,7 @@ const RegisterView = () => import('./views/RegisterView.vue')
 const ForgotPasswordView = () => import('./views/ForgotPasswordView.vue')
 const ResetPasswordView = () => import('./views/ResetPasswordView.vue')
 const VerifyEmailView = () => import('./views/VerifyEmailView.vue')
+const ResendVerificationView = () => import('./views/ResendVerificationView.vue')
 const SubscriptionView = () => import('./views/SubscriptionView.vue')
 const AccountView = () => import('./views/AccountView.vue')
 const PrivacyView = () => import('./views/PrivacyView.vue')
@@ -35,6 +36,7 @@ const routes = [
   { path: '/forgot-password', name: 'forgot-password', component: ForgotPasswordView, meta: { title: '找回密码', noindex: true } },
   { path: '/reset-password', name: 'reset-password', component: ResetPasswordView, meta: { title: '设置新密码', noindex: true } },
   { path: '/verify-email', name: 'verify-email', component: VerifyEmailView, meta: { title: '验证邮箱', noindex: true } },
+  { path: '/resend-verification', name: 'resend-verification', component: ResendVerificationView, meta: { title: '重新发送验证邮件', noindex: true } },
   { path: '/subscription', name: 'subscription', component: SubscriptionView, meta: { title: '历史订阅链接', noindex: true } },
   { path: '/account', name: 'account', component: AccountView, meta: { title: '个人中心', requiresAuth: true, noindex: true } },
   { path: '/privacy', name: 'privacy', component: PrivacyView, meta: { title: '隐私说明', description: '村雨计算机学习手记的账号、点赞与收藏数据说明。' } },
