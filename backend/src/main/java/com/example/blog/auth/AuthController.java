@@ -49,7 +49,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(
+    public ResponseEntity<RegistrationResponse> register(
             HttpServletRequest servletRequest,
             @Valid @RequestBody RegistrationRequest request
     ) {
@@ -58,10 +58,17 @@ public class AuthController {
         }
         String address = addressResolver.resolve(servletRequest);
         registrationRateLimiter.consume(address);
-        AuthSession session = authService.register(request, address, servletRequest.getHeader("User-Agent"));
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, sessionCookie(session.token(), servletRequest, Duration.ofDays(7)))
-                .body(new AuthResponse(session.expiresAt(), session.user()));
+        RegistrationResult result = authService.register(
+                request, address, servletRequest.getHeader("User-Agent")
+        );
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.CREATED);
+        if (result.session() != null) {
+            response.header(
+                    HttpHeaders.SET_COOKIE,
+                    sessionCookie(result.session().token(), servletRequest, Duration.ofDays(7))
+            );
+        }
+        return response.body(RegistrationResponse.from(result));
     }
 
     @PostMapping("/login")
@@ -133,6 +140,19 @@ public class AuthController {
         AuthenticatedUser user = authService.requireUser(request);
         accountActionRateLimiter.consume(addressResolver.resolve(request), user.username());
         accountRecoveryService.sendVerification(user.id());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/email/verification/resend")
+    public ResponseEntity<Void> resendEmailVerification(
+            HttpServletRequest servletRequest,
+            @Valid @RequestBody EmailVerificationResendRequest request
+    ) {
+        if (request.website() != null && !request.website().isBlank()) {
+            return ResponseEntity.accepted().build();
+        }
+        accountActionRateLimiter.consume(addressResolver.resolve(servletRequest), request.email());
+        accountRecoveryService.requestVerification(request.email());
         return ResponseEntity.accepted().build();
     }
 

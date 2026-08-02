@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 import com.example.blog.user.UserAccount;
@@ -105,5 +106,53 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.requireAdmin(request))
                 .hasMessage("需要管理员权限");
+    }
+
+    @Test
+    void registrationRequiresEmailVerificationBeforeCreatingSessionWhenMailIsEnabled() {
+        when(userRepository.existsByUsernameIgnoreCase("newreader")).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase("reader@example.com")).thenReturn(false);
+        when(passwordEncoder.encode("strong-password")).thenReturn("encoded-password");
+        when(accountRecoveryService.isEmailVerificationEnabled()).thenReturn(true);
+        when(userRepository.save(any(UserAccount.class))).thenAnswer(invocation -> {
+            UserAccount user = invocation.getArgument(0);
+            ReflectionTestUtils.setField(user, "id", 12L);
+            ReflectionTestUtils.setField(user, "createdAt", LocalDateTime.now());
+            ReflectionTestUtils.setField(user, "updatedAt", LocalDateTime.now());
+            return user;
+        });
+
+        RegistrationResult result = authService.register(
+                new RegistrationRequest(
+                        "newreader", "New Reader", "reader@example.com",
+                        "strong-password", "", true
+                ),
+                "192.0.2.10",
+                "test browser"
+        );
+
+        assertThat(result.verificationRequired()).isTrue();
+        assertThat(result.session()).isNull();
+        assertThat(result.user().emailVerified()).isFalse();
+        verify(accountRecoveryService).sendVerification(12L);
+        verify(tokenRepository, never()).save(any(AuthToken.class));
+    }
+
+    @Test
+    void unverifiedReaderCannotLoginWhenEmailVerificationIsEnabled() {
+        UserAccount user = new UserAccount();
+        user.setUsername("reader");
+        user.setPasswordHash("hash");
+        user.setRole(UserRole.USER);
+        user.setEnabled(true);
+        when(userRepository.findLockedByUsernameIgnoreCase("reader")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("correct password", "hash")).thenReturn(true);
+        when(accountRecoveryService.isEmailVerificationEnabled()).thenReturn(true);
+
+        assertThatThrownBy(() -> authService.login(
+                new LoginRequest("reader", "correct password", ""),
+                "192.0.2.1",
+                "test browser"
+        )).hasMessageContaining("邮箱验证");
     }
 }

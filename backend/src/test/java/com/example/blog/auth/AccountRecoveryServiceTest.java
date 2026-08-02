@@ -67,6 +67,21 @@ class AccountRecoveryServiceTest {
     }
 
     @Test
+    void resendVerificationIssuesANewPrivateTokenForKnownUnverifiedEmail() {
+        UserAccount user = new UserAccount();
+        user.setEmail("reader@example.com");
+        user.setEnabled(true);
+        when(mailService.isEnabled()).thenReturn(true);
+        when(userRepository.findByEmailIgnoreCase("reader@example.com")).thenReturn(Optional.of(user));
+
+        service.requestVerification(" Reader@example.com ");
+
+        verify(actionTokenRepository).deleteByUserIdAndType(user.getId(), AccountActionType.EMAIL_VERIFICATION);
+        verify(actionTokenRepository).save(any(AccountActionToken.class));
+        verify(mailService).sendVerification(eq("reader@example.com"), anyString());
+    }
+
+    @Test
     void expiredTokenCannotBeUsed() {
         AccountActionToken token = token(new UserAccount(), LocalDateTime.now().minusSeconds(1));
         when(actionTokenRepository.findActiveForUpdate(anyString(), eq(AccountActionType.EMAIL_VERIFICATION)))

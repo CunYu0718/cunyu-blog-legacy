@@ -75,7 +75,7 @@ async function submit() {
 
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
         <button type="submit" :disabled="loading">{{ loading ? '登录中...' : '登录' }}<ArrowRight :size="18" /></button>
-        <p v-if="capabilities?.accountEmailEnabled" class="auth-switch"><RouterLink to="/forgot-password">忘记密码？</RouterLink></p>
+        <p v-if="capabilities?.accountEmailEnabled" class="auth-switch"><RouterLink to="/forgot-password">忘记密码？</RouterLink> · <RouterLink to="/resend-verification">重新发送验证邮件</RouterLink></p>
         <p v-else-if="capabilities" class="auth-switch">当前暂未开放邮件找回，请妥善保管密码。</p>
         <p class="auth-switch">还没有账号？<RouterLink to="/register">立即注册</RouterLink></p>
       </form>

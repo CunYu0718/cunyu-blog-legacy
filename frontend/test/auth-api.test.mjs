@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   requestPasswordReset,
+  requestEmailVerification,
   resetPassword,
   sendEmailVerification,
   setupTotp,
@@ -80,6 +81,21 @@ test('sensitive account actions use same-origin authenticated requests', async (
   assert.equal(calls[0].options.credentials, 'same-origin')
   assert.equal(calls[1].url, '/api/auth/totp/setup')
   assert.deepEqual(JSON.parse(calls[1].options.body), { password: 'current-password' })
+})
+
+test('email verification can be resent without exposing account existence', async () => {
+  const calls = []
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options })
+    return mockResponse(202)
+  }
+
+  await requestEmailVerification('reader@example.com')
+
+  assert.equal(calls[0].url, '/api/auth/email/verification/resend')
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    email: 'reader@example.com', website: ''
+  })
 })
 
 test('newsletter subscription uses consent and body tokens', async () => {
