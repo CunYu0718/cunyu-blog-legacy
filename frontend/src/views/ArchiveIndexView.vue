@@ -44,7 +44,7 @@ function monthLabel(month) {
     <header class="page-heading archive-heading">
       <p>Writing Archive</p>
       <h1><Archive :size="30" />文章归档</h1>
-      <span>沿着时间线，重新浏览写下的代码、生活与灵感。</span>
+      <span>沿着时间线，重新浏览每一次计算机学习、排障与实践记录。</span>
     </header>
 
     <section v-if="loading" class="state" aria-live="polite">正在整理文章时间线...</section>

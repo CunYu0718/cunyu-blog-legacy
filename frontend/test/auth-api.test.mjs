@@ -176,6 +176,22 @@ test('expired or malformed sessions never grant staff capabilities', () => {
   clearSession()
 })
 
+test('only administrators receive article authoring capabilities', () => {
+  setSession({
+    user: { id: 2, username: 'legacy-editor', displayName: '历史编辑', role: 'EDITOR' },
+    expiresAt: '2999-01-01T00:00:00Z'
+  })
+  assert.equal(isStaff.value, true)
+  assert.equal(canWrite.value, false)
+
+  setSession({
+    user: { id: 1, username: 'admin', displayName: '管理员', role: 'ADMIN' },
+    expiresAt: '2999-01-01T00:00:00Z'
+  })
+  assert.equal(canWrite.value, true)
+  clearSession()
+})
+
 test('a successful server refresh discards a stale client expiry', () => {
   const user = { id: 7, username: 'reader', displayName: '读者', role: 'USER' }
   setSession({ user, expiresAt: '2000-01-01T00:00:00Z' })

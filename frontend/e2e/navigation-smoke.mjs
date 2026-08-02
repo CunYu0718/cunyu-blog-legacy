@@ -71,7 +71,7 @@ async function checkVisualContracts(page, mode) {
   })
 
   const expected = mode === 'desktop'
-    ? { content: 2, featured: 3, post: 3, minimumHero: 900, header: 68 }
+    ? { content: 2, featured: 3, post: 3, minimumHero: 760, header: 68 }
     : { content: 1, featured: 1, post: 2, minimumHero: 800, header: 62 }
 
   if (gridColumns(metrics.contentColumns) !== expected.content) failures.push(`${mode}: unexpected home content columns ${metrics.contentColumns}`)

@@ -26,7 +26,7 @@ const post = {
   author: '村雨',
   category: '前端',
   tags: '性能,测试',
-  coverImageUrl: '/images/hero-anime-blue.jpg',
+  coverImageUrl: '/images/hero-workspace.jpg',
   readingMinutes: 5,
   publishedAt: '2026-07-24T08:00:00+08:00'
 }

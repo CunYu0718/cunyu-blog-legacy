@@ -33,7 +33,7 @@ public class PostRevisionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return PageResponse.from(revisionService.list(postId, page, size), Function.identity());
     }
 
@@ -43,7 +43,7 @@ public class PostRevisionController {
             @PathVariable Long postId,
             @PathVariable Long revisionId
     ) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         return revisionService.restore(postId, revisionId, user.id());
     }
 }

@@ -144,7 +144,6 @@ async function removeUser(user) {
           角色
           <select v-model="form.role">
             <option value="ADMIN">管理员</option>
-            <option value="EDITOR">编辑</option>
             <option value="VIEWER">只读</option>
             <option value="USER">普通用户</option>
           </select>
@@ -174,7 +173,7 @@ async function removeUser(user) {
               </div>
               <select :value="user.role" :aria-label="`修改 ${user.username} 的角色`" :disabled="user.id === authState.user.id || busyId === user.id" @change="changeRole(user, $event.target.value)">
                 <option value="ADMIN">管理员</option>
-                <option value="EDITOR">编辑</option>
+                <option value="EDITOR" disabled>历史编辑（只读）</option>
                 <option value="VIEWER">只读</option>
                 <option value="USER">普通用户</option>
               </select>

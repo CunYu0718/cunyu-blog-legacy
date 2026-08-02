@@ -27,7 +27,7 @@ public class TaxonomyController {
 
     @GetMapping
     public TaxonomyOverview overview(HttpServletRequest request) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return postService.taxonomy();
     }
 
@@ -36,7 +36,7 @@ public class TaxonomyController {
             HttpServletRequest servletRequest,
             @Valid @RequestBody TaxonomyRenameRequest request
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         TaxonomyOverview result = postService.renameCategory(request.source(), request.target());
         auditService.record(user, servletRequest, "RENAME", "CATEGORY", request.source(), request.target());
         return result;
@@ -47,7 +47,7 @@ public class TaxonomyController {
             HttpServletRequest servletRequest,
             @Valid @RequestBody CategoryDeleteRequest request
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         TaxonomyOverview result = postService.deleteCategory(request.source(), request.fallback());
         auditService.record(user, servletRequest, "DELETE", "CATEGORY", request.source(), request.fallback());
         return result;
@@ -58,7 +58,7 @@ public class TaxonomyController {
             HttpServletRequest servletRequest,
             @Valid @RequestBody TaxonomyRenameRequest request
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         TaxonomyOverview result = postService.renameTag(request.source(), request.target());
         auditService.record(user, servletRequest, "RENAME", "TAG", request.source(), request.target());
         return result;
@@ -69,7 +69,7 @@ public class TaxonomyController {
             HttpServletRequest servletRequest,
             @Valid @RequestBody TaxonomyDeleteRequest request
     ) {
-        AuthenticatedUser user = authService.requireEditor(servletRequest);
+        AuthenticatedUser user = authService.requireAdmin(servletRequest);
         TaxonomyOverview result = postService.deleteTag(request.source());
         auditService.record(user, servletRequest, "DELETE", "TAG", request.source(), null);
         return result;

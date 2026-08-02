@@ -37,7 +37,7 @@ test('SEO metadata is created, updated, and removed consistently', () => {
     type: 'article'
   })
 
-  assert.equal(document.title, '测试文章 · 村雨博客')
+  assert.equal(document.title, '测试文章 · 村雨 · 计算机学习手记')
   assert.equal(document.meta('property', 'og:url').content, 'https://example.test/posts/test?preview=1')
   assert.equal(document.meta('property', 'og:image').content, 'https://example.test/cover.jpg')
   assert.equal(document.meta('name', 'twitter:card').content, 'summary_large_image')

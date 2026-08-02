@@ -40,7 +40,7 @@ try {
   if (!article?.slug) throw new Error('unable to find article fixture')
 
   await page.goto('/', { waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: '村雨博客', exact: true }).waitFor()
+  await page.getByRole('heading', { name: /把踩过的坑/ }).waitFor()
   await page.locator('.post-card').first().waitFor()
   await checkOverflow(page, 'desktop home')
   await checkAccessibility(page, 'desktop home')

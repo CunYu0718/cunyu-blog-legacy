@@ -24,7 +24,7 @@ public class UploadController {
             HttpServletRequest request,
             @RequestParam("file") MultipartFile file
     ) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return uploadService.uploadCover(file);
     }
 
@@ -33,7 +33,7 @@ public class UploadController {
             HttpServletRequest request,
             @RequestParam("file") MultipartFile file
     ) {
-        authService.requireEditor(request);
+        authService.requireAdmin(request);
         return uploadService.uploadContentImage(file);
     }
 }

@@ -34,7 +34,7 @@ public class NewsletterMailService {
     public void sendConfirmation(String email, String token) {
         if (!enabled) return;
         String link = baseUrl + "/subscription?confirm=" + encode(token);
-        send(email, "确认订阅村雨博客", "请在 24 小时内确认订阅：\n\n" + link
+        send(email, "确认订阅村雨计算机学习手记", "请在 24 小时内确认订阅：\n\n" + link
                 + "\n\n只有确认后才会收到新文章通知。");
     }
 

@@ -28,19 +28,19 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         Post welcome = new Post();
-        welcome.setTitle("第一篇博客");
-        welcome.setSummary("这是项目初始化时提供的一篇示例文章。");
+        welcome.setTitle("开始记录我的计算机学习过程");
+        welcome.setSummary("把环境、问题、尝试和验证结果整理成下一次可以直接复用的经验。");
         welcome.setContent("""
-                ## 欢迎来到你的个人博客
+                ## 欢迎来到村雨的计算机学习手记
 
-                这里可以记录技术笔记、生活碎片和长期思考。
+                这里记录 Linux、编程、网络排障、服务部署和开发工具的实际学习过程。
 
-                你可以从一篇短笔记开始，也可以把正在学习的主题拆成系列文章。重要的是让内容慢慢积累起来。
+                每篇文章尽量写清使用环境、遇到的问题、尝试过的方法和最终验证结果，让经验可以被未来的自己再次使用。
                 """);
-        welcome.setAuthor("Admin");
-        welcome.setCategory("随笔");
-        welcome.setTags("博客, 记录");
-        welcome.setCoverImageUrl("/images/hero-anime-blue.jpg");
+        welcome.setAuthor("村雨");
+        welcome.setCategory("学习方法");
+        welcome.setTags("计算机学习, 经验复盘");
+        welcome.setCoverImageUrl("/images/hero-workspace.jpg");
         welcome.setFeatured(true);
 
         Post stack = new Post();
@@ -87,7 +87,7 @@ public class DataSeeder implements CommandLineRunner {
                     post.setFeatured(true);
                 }
                 if (post.getCoverImageUrl() == null || post.getCoverImageUrl().isBlank()) {
-                    post.setCoverImageUrl("/images/hero-anime-blue.jpg");
+                    post.setCoverImageUrl("/images/hero-workspace.jpg");
                 }
             });
             postRepository.saveAll(posts);

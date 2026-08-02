@@ -51,7 +51,8 @@ async function assertNoPageOverflow(page, name) {
 
 async function assertPageTitle(page, expected) {
   const actual = await page.title()
-  const fullTitle = expected === '村雨博客' ? expected : `${expected} · 村雨博客`
+  const siteName = '村雨 · 计算机学习手记'
+  const fullTitle = expected === siteName ? expected : `${expected} · ${siteName}`
   if (actual !== fullTitle) {
     throw new Error(`unexpected page title: ${actual}; expected ${fullTitle}`)
   }
@@ -105,7 +106,7 @@ try {
   watchPage(page)
 
   await page.goto('/', { waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: '村雨博客', exact: true }).waitFor()
+  await page.getByRole('heading', { name: /把踩过的坑/ }).waitFor()
   await checkAccessibility(page, 'desktop home')
   await assertFixedHeroBackground(page)
   await page.screenshot({ path: `${outputDir}home-desktop.png`, fullPage: true })
@@ -119,7 +120,7 @@ try {
   const publicMobilePage = await publicMobile.newPage()
   watchPage(publicMobilePage)
   await publicMobilePage.goto('/', { waitUntil: 'networkidle' })
-  await publicMobilePage.getByRole('heading', { name: '村雨博客', exact: true }).waitFor()
+  await publicMobilePage.getByRole('heading', { name: /把踩过的坑/ }).waitFor()
   await publicMobilePage.getByRole('button', { name: '打开导航菜单' }).click()
   await publicMobilePage.getByRole('navigation').getByRole('link', { name: '关于' }).waitFor()
   await checkAccessibility(publicMobilePage, 'mobile home')
@@ -265,7 +266,6 @@ try {
 
   for (const target of [
     ['/admin/taxonomy', '分类标签'],
-    ['/admin/comments', '评论审核'],
     ['/admin/security', '账号安全'],
     ['/admin/audit', '操作审计']
   ]) {
@@ -351,7 +351,7 @@ try {
   }
 
   console.log(JSON.stringify({
-    pages: ['home', 'login', 'register', 'forgot-password', 'reset-password', 'dashboard', 'account', 'posts', 'editor', 'taxonomy', 'comments', 'users', 'security', 'audit'],
+    pages: ['home', 'login', 'register', 'forgot-password', 'reset-password', 'dashboard', 'account', 'posts', 'editor', 'taxonomy', 'users', 'security', 'audit'],
     viewports: ['1440x1000', '320x844', '390x844'],
     consoleErrors: 0,
     horizontalOverflows: 0,

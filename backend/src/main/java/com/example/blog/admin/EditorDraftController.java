@@ -29,7 +29,7 @@ public class EditorDraftController {
 
     @GetMapping("/{key}")
     public ResponseEntity<EditorDraftResponse> get(HttpServletRequest request, @PathVariable String key) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         EditorDraftResponse draft = draftService.get(user.id(), key);
         return draft == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(draft);
     }
@@ -40,13 +40,13 @@ public class EditorDraftController {
             @PathVariable String key,
             @Valid @RequestBody EditorDraftRequest draftRequest
     ) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         return draftService.save(user.id(), key, draftRequest.payload());
     }
 
     @DeleteMapping("/{key}")
     public ResponseEntity<Void> delete(HttpServletRequest request, @PathVariable String key) {
-        AuthenticatedUser user = authService.requireEditor(request);
+        AuthenticatedUser user = authService.requireAdmin(request);
         draftService.delete(user.id(), key);
         return ResponseEntity.noContent().build();
     }

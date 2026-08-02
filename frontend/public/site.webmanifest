@@ -1,13 +1,13 @@
 {
-  "name": "村雨博客",
-  "short_name": "村雨博客",
-  "description": "记录代码、生活与灵感，在雨声里整理每一次思考。",
+  "name": "村雨 · 计算机学习手记",
+  "short_name": "村雨手记",
+  "description": "记录 Linux、编程、网络排障与服务部署中的真实问题和可复用经验。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#f3f6fb",
-  "theme_color": "#2563a6",
+  "background_color": "#f4efe5",
+  "theme_color": "#173f35",
   "icons": [
     {
       "src": "/icons/icon-192.png",

@@ -39,8 +39,8 @@ public class TotpService {
     }
 
     public String provisioningUri(String username, String secret) {
-        String issuer = urlEncode("村雨博客");
-        String account = urlEncode("村雨博客:" + username);
+        String issuer = urlEncode("村雨计算机学习手记");
+        String account = urlEncode("村雨计算机学习手记:" + username);
         return "otpauth://totp/" + account + "?secret=" + secret + "&issuer=" + issuer + "&digits=6&period=30";
     }
 

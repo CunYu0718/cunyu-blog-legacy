@@ -34,7 +34,7 @@ class DataSeederTest {
         assertThat(legacy.getCategory()).isEqualTo("技术");
         assertThat(legacy.getTags()).isEqualTo("Vue3, Spring Boot");
         assertThat(legacy.getFeatured()).isTrue();
-        assertThat(legacy.getCoverImageUrl()).isEqualTo("/images/hero-anime-blue.jpg");
+        assertThat(legacy.getCoverImageUrl()).isEqualTo("/images/hero-workspace.jpg");
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
         verify(repository).findPostsMissingSeedDefaults(pageable.capture());
         assertThat(pageable.getValue().getPageNumber()).isZero();

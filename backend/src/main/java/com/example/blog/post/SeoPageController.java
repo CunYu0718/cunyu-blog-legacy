@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class SeoPageController {
+    private static final String SITE_NAME = "村雨 · 计算机学习手记";
     private final PostService postService;
     private final Path frontendIndex;
     private final String baseUrl;
@@ -47,7 +48,7 @@ public class SeoPageController {
                     <meta name="description" content="%s">
                     <link rel="canonical" href="%s">
                     <meta property="og:type" content="article">
-                    <meta property="og:site_name" content="村雨博客">
+                    <meta property="og:site_name" content="村雨 · 计算机学习手记">
                     <meta property="og:locale" content="zh_CN">
                     <meta property="og:title" content="%s">
                     <meta property="og:description" content="%s">
@@ -65,11 +66,11 @@ public class SeoPageController {
             return ResponseEntity.ok()
                     .cacheControl(CacheControl.noCache())
                     .contentType(MediaType.TEXT_HTML)
-                    .body(render(post.getTitle() + " · 村雨博客", meta, articleFallback(post)));
+                    .body(render(post.getTitle() + " · " + SITE_NAME, meta, articleFallback(post)));
         } catch (PostNotFoundException ex) {
             return ResponseEntity.status(404)
                     .contentType(MediaType.TEXT_HTML)
-                    .body(render("文章不存在 · 村雨博客", "<meta name=\"robots\" content=\"noindex\">", ""));
+                    .body(render("文章不存在 · " + SITE_NAME, "<meta name=\"robots\" content=\"noindex\">", ""));
         }
     }
 
@@ -92,7 +93,7 @@ public class SeoPageController {
     public ResponseEntity<String> archives() throws IOException {
         List<PostArchivePeriod> periods = postService.findArchivePeriods();
         String title = "文章归档";
-        String description = "按年月浏览村雨博客的全部文章。";
+        String description = "按年月浏览村雨的计算机学习、排障与实践记录。";
         String canonical = baseUrl + "/archives";
         String meta = collectionMeta(title, description, canonical, "CollectionPage");
         StringBuilder fallback = new StringBuilder("<main><h1>文章归档</h1><ul>");
@@ -102,7 +103,7 @@ public class SeoPageController {
                 .append(period.postCount()).append(" 篇）</a></li>"));
         fallback.append("</ul></main>");
         return ResponseEntity.ok().cacheControl(CacheControl.noCache()).contentType(MediaType.TEXT_HTML)
-                .body(render(title + " · 村雨博客", meta, fallback.toString()));
+                .body(render(title + " · " + SITE_NAME, meta, fallback.toString()));
     }
 
     @GetMapping(value = "/archives/{year}/{month}", produces = MediaType.TEXT_HTML_VALUE)
@@ -115,10 +116,10 @@ public class SeoPageController {
             return archiveNotFound();
         }
         String title = year + " 年 " + month + " 月文章归档";
-        String description = "浏览村雨博客在" + year + " 年 " + month + " 月发布的文章。";
+        String description = "浏览村雨计算机学习手记在" + year + " 年 " + month + " 月发布的实践记录。";
         String canonical = baseUrl + "/archives/" + year + "/" + month;
         return ResponseEntity.ok().cacheControl(CacheControl.noCache()).contentType(MediaType.TEXT_HTML)
-                .body(render(title + " · 村雨博客", collectionMeta(title, description, canonical, "CollectionPage"),
+                .body(render(title + " · " + SITE_NAME, collectionMeta(title, description, canonical, "CollectionPage"),
                         archiveFallback(title, page.getContent())));
     }
 
@@ -131,7 +132,7 @@ public class SeoPageController {
         };
         if (matched == null) {
             return ResponseEntity.status(404).contentType(MediaType.TEXT_HTML)
-                    .body(render("归档不存在 · 村雨博客", "<meta name=\"robots\" content=\"noindex\">", ""));
+                    .body(render("归档不存在 · " + SITE_NAME, "<meta name=\"robots\" content=\"noindex\">", ""));
         }
         String segment = switch (kind) {
             case "category" -> "categories";
@@ -145,7 +146,7 @@ public class SeoPageController {
         };
         String canonical = baseUrl + "/" + segment + "/" + encodePath(matched);
         String title = label + "：" + matched;
-        String description = "浏览村雨博客中" + label + "“" + matched + "”下的文章。";
+        String description = "浏览村雨计算机学习手记中" + label + "“" + matched + "”下的文章。";
         String meta = collectionMeta(title, description, canonical, "author".equals(kind) ? "ProfilePage" : "CollectionPage");
         List<Post> posts = "author".equals(kind)
                 ? postService.findPublishedByAuthor(matched, 0, 50).getContent()
@@ -157,30 +158,30 @@ public class SeoPageController {
                         50
                 ).getContent();
         return ResponseEntity.ok().cacheControl(CacheControl.noCache()).contentType(MediaType.TEXT_HTML)
-                .body(render(title + " · 村雨博客", meta, archiveFallback(title, posts)));
+                .body(render(title + " · " + SITE_NAME, meta, archiveFallback(title, posts)));
     }
 
     private ResponseEntity<String> archiveNotFound() throws IOException {
         return ResponseEntity.status(404).contentType(MediaType.TEXT_HTML)
-                .body(render("归档不存在 · 村雨博客", "<meta name=\"robots\" content=\"noindex\">", ""));
+                .body(render("归档不存在 · " + SITE_NAME, "<meta name=\"robots\" content=\"noindex\">", ""));
     }
 
     private String collectionMeta(String title, String description, String canonical, String schemaType) {
-        String socialImage = baseUrl + "/og.jpg";
+        String socialImage = baseUrl + "/og-computer-learning.jpg";
         return """
                 <meta name="description" content="%s">
                 <link rel="canonical" href="%s">
                 <meta property="og:type" content="website">
-                <meta property="og:site_name" content="村雨博客">
+                <meta property="og:site_name" content="村雨 · 计算机学习手记">
                 <meta property="og:locale" content="zh_CN">
                 <meta property="og:title" content="%s">
                 <meta property="og:description" content="%s">
                 <meta property="og:url" content="%s">
                 <meta property="og:image" content="%s">
-                <meta property="og:image:alt" content="村雨博客：代码、生活与笔记">
+                <meta property="og:image:alt" content="村雨计算机学习手记：把折腾过的电脑写成可复用的经验">
                 <meta name="twitter:card" content="summary_large_image">
                 <meta name="twitter:image" content="%s">
-                <meta name="twitter:image:alt" content="村雨博客：代码、生活与笔记">
+                <meta name="twitter:image:alt" content="村雨计算机学习手记：把折腾过的电脑写成可复用的经验">
                 <script type="application/ld+json">%s</script>
                 """.formatted(
                 escape(description), escape(canonical), escape(title), escape(description), escape(canonical),
@@ -200,7 +201,7 @@ public class SeoPageController {
         if (start >= 0 && end > start) {
             template = template.substring(0, start) + meta + template.substring(end + endMarker.length());
         }
-        template = template.replace("<title>村雨博客</title>", "<title>" + escape(title) + "</title>");
+        template = template.replace("<title>" + SITE_NAME + "</title>", "<title>" + escape(title) + "</title>");
         if (!fallback.isBlank()) {
             template = template.replace("<div id=\"app\"></div>", "<div id=\"app\">" + fallback + "</div>");
         }

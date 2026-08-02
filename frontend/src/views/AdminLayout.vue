@@ -1,13 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { ClipboardList, FileText, LayoutDashboard, MessageSquare, ShieldCheck, Tags, Users } from 'lucide-vue-next'
+import { ClipboardList, FileText, LayoutDashboard, ShieldCheck, Tags, Users } from 'lucide-vue-next'
 import { authState, canWrite, isAdmin } from '../stores/auth'
 
 const navItems = computed(() => [
   { to: '/admin', label: '工作台', icon: LayoutDashboard, show: true },
   { to: '/admin/posts', label: '文章', icon: FileText, show: canWrite.value },
   { to: '/admin/taxonomy', label: '分类标签', icon: Tags, show: canWrite.value },
-  { to: '/admin/comments', label: '评论', icon: MessageSquare, show: canWrite.value },
   { to: '/admin/users', label: '用户', icon: Users, show: isAdmin.value },
   { to: '/admin/audit', label: '操作审计', icon: ClipboardList, show: isAdmin.value },
   { to: '/admin/security', label: '账号安全', icon: ShieldCheck, show: true }
